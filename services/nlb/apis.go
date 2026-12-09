@@ -205,6 +205,21 @@ func (c *NLBClient) CreateNLBListener(req *CreateNLBListenerRequest) (*CreateNLB
 	return &res, nil
 }
 
+/*
+CreateNetworkLoadBalancerParamSecGroups is request schema for complex param
+*/
+type CreateNetworkLoadBalancerParamSecGroups struct {
+
+	// 安全规则选择 SecGroup 后，改值必须填入，为安全组名称
+	Name *string `required:"false"`
+
+	// 安全规则选择 SecGroup 后，改值必须填入，为安全组优先级，限定取值 [1, 5]，数值越小优先级越高
+	Priority *int `required:"false"`
+
+	// 安全规则选择 SecGroup 后，改值必须填入，为安全组ID
+	SecGroupId *string `required:"false"`
+}
+
 // CreateNetworkLoadBalancerRequest is request schema for CreateNetworkLoadBalancer action
 type CreateNetworkLoadBalancerRequest struct {
 	request.CommonBase
@@ -235,6 +250,12 @@ type CreateNetworkLoadBalancerRequest struct {
 
 	// 负载均衡实例的备注信息限定字符长度：[0-255]
 	Remark *string `required:"false"`
+
+	//
+	SecGroups []CreateNetworkLoadBalancerParamSecGroups `required:"false"`
+
+	// 安全规则类型，支持不绑定，限定取值 " "/"SecGroup"
+	SecurityMode *string `required:"false"`
 
 	// 负载均衡实例所属的子网资源ID
 	SubnetId *string `required:"true"`
