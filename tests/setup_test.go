@@ -56,8 +56,8 @@ import (
 
 	"github.com/ucloud/ucloud-sdk-go/services/cube"
 	"github.com/ucloud/ucloud-sdk-go/services/iam"
+	"github.com/ucloud/ucloud-sdk-go/services/ipv6gw"
 	"github.com/ucloud/ucloud-sdk-go/services/isms"
-	"github.com/ucloud/ucloud-sdk-go/services/nlb"
 	"github.com/ucloud/ucloud-sdk-go/services/stepflow"
 	"github.com/ucloud/ucloud-sdk-go/services/sts"
 	"github.com/ucloud/ucloud-sdk-go/services/tidb"
@@ -173,9 +173,6 @@ func testSetup() {
 	}))
 	spec.AddFixture("ISMS", driver.SetupClientFixture(func() (ucloud.ServiceClient, error) {
 		return isms.NewClient(&cfg, &credential), nil
-	}))
-	spec.AddFixture("NLB", driver.SetupClientFixture(func() (ucloud.ServiceClient, error) {
-		return nlb.NewClient(&cfg, &credential), nil
 	}))
 	spec.AddFixture("PathX", driver.SetupClientFixture(func() (ucloud.ServiceClient, error) {
 		return pathx.NewClient(&cfg, &credential), nil
@@ -293,6 +290,9 @@ func testSetup() {
 	}))
 	spec.AddFixture("VPC", driver.SetupClientFixture(func() (ucloud.ServiceClient, error) {
 		return vpc.NewClient(&cfg, &credential), nil
+	}))
+	spec.AddFixture("ipv6gw", driver.SetupClientFixture(func() (ucloud.ServiceClient, error) {
+		return ipv6gw.NewClient(&cfg, &credential), nil
 	}))
 
 	// compatible with older test framework
