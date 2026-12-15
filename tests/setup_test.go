@@ -56,7 +56,6 @@ import (
 
 	"github.com/ucloud/ucloud-sdk-go/services/cube"
 	"github.com/ucloud/ucloud-sdk-go/services/iam"
-	"github.com/ucloud/ucloud-sdk-go/services/ipv6gw"
 	"github.com/ucloud/ucloud-sdk-go/services/isms"
 	"github.com/ucloud/ucloud-sdk-go/services/stepflow"
 	"github.com/ucloud/ucloud-sdk-go/services/sts"
@@ -290,9 +289,6 @@ func testSetup() {
 	}))
 	spec.AddFixture("VPC", driver.SetupClientFixture(func() (ucloud.ServiceClient, error) {
 		return vpc.NewClient(&cfg, &credential), nil
-	}))
-	spec.AddFixture("ipv6gw", driver.SetupClientFixture(func() (ucloud.ServiceClient, error) {
-		return ipv6gw.NewClient(&cfg, &credential), nil
 	}))
 
 	// compatible with older test framework

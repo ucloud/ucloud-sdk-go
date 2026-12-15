@@ -54,27 +54,6 @@ type BackendSet struct {
 }
 
 /*
-BackendConnectionConfig - 后向连接配置
-*/
-type BackendConnectionConfig struct {
-
-	// 是否开启长连接
-	EnablePersistentConnection bool
-}
-
-/*
-HostConfigSet - 域名相关配置
-*/
-type HostConfigSet struct {
-
-	// 匹配方式。限定枚举值：Regular-正则，Wildcard-泛域名； 默认值：Regular
-	MatchMode string
-
-	// 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
-	Values []string
-}
-
-/*
 FixedResponseConfigSet - 静态返回相关配置
 */
 type FixedResponseConfigSet struct {
@@ -87,27 +66,60 @@ type FixedResponseConfigSet struct {
 }
 
 /*
-InsertHeaderConfigSet - 插入 header 相关配置
+StickinessConfigSet - 会话保持相关配置
 */
-type InsertHeaderConfigSet struct {
+type StickinessConfigSet struct {
 
-	// 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
-	Key string
+	// （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效
+	CookieName string
 
-	// 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
-	Value string
+	// 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现
+	Enabled bool
 
-	// 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
-	ValueType string
+	// （应用型专用）Cookie处理方式。限定枚举值： ServerInsert -> 自动生成KEY；UserDefined -> 用户自定义KEY
+	Type string
 }
 
 /*
-ProxyBufferingConfig - 缓存配置
+Target - 服务节点信息
 */
-type ProxyBufferingConfig struct {
+type Target struct {
 
-	// 关闭缓存
-	CloseProxyBuffering bool
+	// 服务节点是否启用
+	Enabled bool
+
+	// 服务节点的标识ID。为ALB/NLB中使用，与资源自身ID无关，可用于UpdateTargetsAttribute/RemoveTargets
+	Id string
+
+	// 服务节点是否为备节点
+	IsBackup bool
+
+	// 服务节点的端口
+	Port int
+
+	// 服务节点的IP
+	ResourceIP string
+
+	// 服务节点的资源ID
+	ResourceId string
+
+	// 服务节点的资源名称
+	ResourceName string
+
+	// 服务节点的类型。限定枚举值：UHost -> 云主机，UNI -> 虚拟网卡，UPM -> 物理云主机，IP ->  IP类型； 默认值："UHost"； 非IP类型，如果该资源有多个IP，将只能添加主IP； 非IP类型，展示时，会显示相关资源信息，IP类型只展示IP信息。 在相关资源被删除时，非IP类型会把相关资源从lb中剔除，IP类型不保证这个逻辑
+	ResourceType string
+
+	// 服务节点的健康检查状态。限定枚举值：Healthy -> 健康，Unhealthy -> 不健康
+	State string
+
+	// 服务节点的子网资源ID
+	SubnetId string
+
+	// 服务节点的VPC资源ID
+	VPCId string
+
+	// 服务节点的权重。仅在加权轮询算法时有效
+	Weight int
 }
 
 /*
@@ -156,6 +168,39 @@ type ForwardConfigSet struct {
 }
 
 /*
+ProxyBufferingConfig - 缓存配置
+*/
+type ProxyBufferingConfig struct {
+
+	// 关闭缓存
+	CloseProxyBuffering bool
+}
+
+/*
+BackendConnectionConfig - 后向连接配置
+*/
+type BackendConnectionConfig struct {
+
+	// 是否开启长连接
+	EnablePersistentConnection bool
+}
+
+/*
+InsertHeaderConfigSet - 插入 header 相关配置
+*/
+type InsertHeaderConfigSet struct {
+
+	// 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+	Key string
+
+	// 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+	Value string
+
+	// 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+	ValueType string
+}
+
+/*
 RemoveHeaderConfigSet - 删除 header 相关配置
 */
 type RemoveHeaderConfigSet struct {
@@ -198,30 +243,15 @@ type RuleAction struct {
 }
 
 /*
-Certificate - （应用型专用）服务器证书信息
+HostConfigSet - 域名相关配置
 */
-type Certificate struct {
+type HostConfigSet struct {
 
-	// 是否为默认证书
-	IsDefault bool
+	// 匹配方式。限定枚举值：Regular-正则，Wildcard-泛域名； 默认值：Regular
+	MatchMode string
 
-	// 证书ID
-	SSLId string
-}
-
-/*
-StickinessConfigSet - 会话保持相关配置
-*/
-type StickinessConfigSet struct {
-
-	// （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效
-	CookieName string
-
-	// 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现
-	Enabled bool
-
-	// （应用型专用）Cookie处理方式。限定枚举值： ServerInsert -> 自动生成KEY；UserDefined -> 用户自定义KEY
-	Type string
+	// 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+	Values []string
 }
 
 /*
@@ -270,6 +300,18 @@ type Rule struct {
 }
 
 /*
+Certificate - （应用型专用）服务器证书信息
+*/
+type Certificate struct {
+
+	// 是否为默认证书
+	IsDefault bool
+
+	// 证书ID
+	SSLId string
+}
+
+/*
 HealthCheckConfigSet - 健康检查相关配置
 */
 type HealthCheckConfigSet struct {
@@ -309,48 +351,6 @@ type HealthCheckConfigSet struct {
 
 	// （应用型专用）判定成功的连续次数
 	UpCounts int
-}
-
-/*
-Target - 服务节点信息
-*/
-type Target struct {
-
-	// 服务节点是否启用
-	Enabled bool
-
-	// 服务节点的标识ID。为ALB/NLB中使用，与资源自身ID无关，可用于UpdateTargetsAttribute/RemoveTargets
-	Id string
-
-	// 服务节点是否为备节点
-	IsBackup bool
-
-	// 服务节点的端口
-	Port int
-
-	// 服务节点的IP
-	ResourceIP string
-
-	// 服务节点的资源ID
-	ResourceId string
-
-	// 服务节点的资源名称
-	ResourceName string
-
-	// 服务节点的类型。限定枚举值：UHost -> 云主机，UNI -> 虚拟网卡，UPM -> 物理云主机，IP ->  IP类型； 默认值："UHost"； 非IP类型，如果该资源有多个IP，将只能添加主IP； 非IP类型，展示时，会显示相关资源信息，IP类型只展示IP信息。 在相关资源被删除时，非IP类型会把相关资源从lb中剔除，IP类型不保证这个逻辑
-	ResourceType string
-
-	// 服务节点的健康检查状态。限定枚举值：Healthy -> 健康，Unhealthy -> 不健康
-	State string
-
-	// 服务节点的子网资源ID
-	SubnetId string
-
-	// 服务节点的VPC资源ID
-	VPCId string
-
-	// 服务节点的权重。仅在加权轮询算法时有效
-	Weight int
 }
 
 /*
@@ -417,6 +417,126 @@ type Listener struct {
 }
 
 /*
+SourceIpConfig -
+*/
+type SourceIpConfig struct {
+
+	//
+	Values []string
+}
+
+/*
+MethodConfig -
+*/
+type MethodConfig struct {
+
+	//
+	Values []string
+}
+
+/*
+QueryUnit -
+*/
+type QueryUnit struct {
+
+	//
+	Key string
+
+	//
+	Value string
+}
+
+/*
+QueryStringConfig -
+*/
+type QueryStringConfig struct {
+
+	//
+	Values []QueryUnit
+}
+
+/*
+HostUnit - 域名配置单元
+*/
+type HostUnit struct {
+
+	//
+	Value string
+
+	// 仅支持Regular/Wildcard
+	ValueMatchMode string
+}
+
+/*
+HostConfigV2 - 域名匹配配置V2
+*/
+type HostConfigV2 struct {
+
+	//
+	Values []HostUnit
+}
+
+/*
+PathConfigV2 - 路径匹配配置V2
+*/
+type PathConfigV2 struct {
+
+	//
+	Values []string
+}
+
+/*
+CookieUnit - Cookie配置单元
+*/
+type CookieUnit struct {
+
+	//
+	Key string
+
+	//
+	Value string
+}
+
+/*
+CookieConfig - Cookie配置
+*/
+type CookieConfig struct {
+
+	//
+	Values []CookieUnit
+}
+
+/*
+HeaderUnit - Header配置单元
+*/
+type HeaderUnit struct {
+
+	//
+	Key string
+
+	//
+	Value string
+}
+
+/*
+HeaderConfig - Header匹配配置
+*/
+type HeaderConfig struct {
+
+	//
+	Values []HeaderUnit
+}
+
+/*
+RespCodeConfig -
+*/
+type RespCodeConfig struct {
+
+	//
+	Values []string
+}
+
+/*
 SecGroupInfo - 安全组详细信息
 */
 type SecGroupInfo struct {
@@ -432,6 +552,99 @@ type SecGroupInfo struct {
 
 	// 安全组所属vpc id
 	VPCId string
+}
+
+/*
+RemoveRespHeaderConfig -
+*/
+type RemoveRespHeaderConfig struct {
+
+	//
+	Key string
+}
+
+/*
+RespRuleAction -
+*/
+type RespRuleAction struct {
+
+	// 插入响应头相关配置。Type为InsertRespHeader时必填。具体结构详见 InsertHeaderConfig
+	InsertRespHeaderConfig InsertHeaderConfigSet
+
+	// 移除响应头相关配置。Type为RemoveRespHeader时必填。具体结构详见 RemoveRespHeaderConfig
+	RemoveRespHeaderConfig RemoveRespHeaderConfig
+
+	// 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
+	Type string
+}
+
+/*
+AccessLogConfigSet - （应用型专用）访问日志相关配置
+*/
+type AccessLogConfigSet struct {
+
+	// （应用型专用）日志内容格式，space,json;
+	ContentType string
+
+	// （应用型专用）上传访问日志的目标；us3,elasticsearch,logstash,kafka,uls
+	Destination string
+
+	// （应用型专用）日志上传目标地址；仅对elasticsearch,logstash,kafka生效，最多支持五个
+	DestinationAddrs string
+
+	// （应用型专用）是否开启日志聚合功能
+	EnableAggregate bool
+
+	// （应用型专用）是否开启自定义日志功能
+	EnableCustomLog bool
+
+	// （应用型专用）是否开启访问日志记录功能
+	Enabled bool
+
+	// （应用型专用）日志聚合频率
+	Frequency int
+
+	// （应用型专用）日志参数列表
+	Params []string
+
+	// （应用型专用）kafka topic；仅对kafka生效
+	Topic string
+
+	// （应用型专用）uls topic；仅对上传目标为uls生效
+	ULSTopic string
+
+	// （应用型专用）用于存储访问日志的bucket
+	US3BucketName string
+
+	// （应用型专用）上传访问日志到bucket所需的token
+	US3TokenId string
+}
+
+/*
+RespRuleCondition -
+*/
+type RespRuleCondition struct {
+
+	// 响应码相关配置。Type为RespCode时必填。具体结构详见 RespCodeConfig
+	RespCodeConfig RespCodeConfig
+
+	// 响应头相关配置。Type为RespHeader时必填。具体结构详见 RespHeaderConfig
+	RespHeaderConfig HeaderConfig
+
+	// 匹配条件类型。限定枚举值：RespHeader,RespCode
+	Type string
+}
+
+/*
+FirewallSet - ulb防火墙信息
+*/
+type FirewallSet struct {
+
+	// 防火墙ID
+	FirewallId string
+
+	// 防火墙名称
+	FirewallName string
 }
 
 /*
@@ -462,36 +675,12 @@ type IPInfo struct {
 }
 
 /*
-AccessLogConfigSet - （应用型专用）访问日志相关配置
-*/
-type AccessLogConfigSet struct {
-
-	// （应用型专用）是否开启访问日志记录功能
-	Enabled bool
-
-	// （应用型专用）用于存储访问日志的bucket
-	US3BucketName string
-
-	// （应用型专用）上传访问日志到bucket所需的token
-	US3TokenId string
-}
-
-/*
-FirewallSet - ulb防火墙信息
-*/
-type FirewallSet struct {
-
-	// 防火墙ID
-	FirewallId string
-
-	// 防火墙名称
-	FirewallName string
-}
-
-/*
 LoadBalancer - 负载均衡实例信息
 */
 type LoadBalancer struct {
+
+	// ALB版本
+	ALBVersion string
 
 	// （应用型专用）访问日志相关配置
 	AccessLogConfig AccessLogConfigSet
@@ -528,6 +717,9 @@ type LoadBalancer struct {
 
 	// 负载均衡实例的备注信息
 	Remark string
+
+	// ALB转发规则版本;1.0/2.0
+	RuleVersion string
 
 	// 安全组信息
 	SecGroup []SecGroupInfo
@@ -774,24 +966,39 @@ type TLSAndCiphers struct {
 }
 
 /*
-BindSecurityPolicy - VServer绑定的安全策略组信息
+ULBIPSet - DescribeULB
 */
-type BindSecurityPolicy struct {
+type ULBIPSet struct {
 
-	// 加密套件
-	SSLCiphers []string
+	// 弹性IP的带宽值（暂未对外开放）
+	Bandwidth int
 
-	// 安全策略组ID
-	SecurityPolicyId string
+	// 弹性IP的带宽类型，枚举值：1 表示是共享带宽，0 普通带宽类型（暂未对外开放）
+	BandwidthType int
 
-	// 安全策略组名称
-	SecurityPolicyName string
+	// 弹性IP地址
+	EIP string
 
-	// 安全策略类型 0：预定义 1：自定义
-	SecurityPolicyType int
+	// 弹性IP的ID
+	EIPId string
 
-	// TLS最低版本
-	TLSVersion string
+	// 弹性IP的运营商信息，枚举值为：  Bgp：BGP IP International：国际IP
+	OperatorName string
+}
+
+/*
+LoggerSet - ulb日志信息
+*/
+type LoggerSet struct {
+
+	// ulb日志上传的bucket
+	BucketName string
+
+	// 上传到bucket使用的token的tokenid
+	TokenID string
+
+	// bucket的token名称
+	TokenName string
 }
 
 /*
@@ -858,6 +1065,27 @@ type ULBPolicySet struct {
 
 	// 所属VServerId
 	VServerId string
+}
+
+/*
+BindSecurityPolicy - VServer绑定的安全策略组信息
+*/
+type BindSecurityPolicy struct {
+
+	// 加密套件
+	SSLCiphers []string
+
+	// 安全策略组ID
+	SecurityPolicyId string
+
+	// 安全策略组名称
+	SecurityPolicyName string
+
+	// 安全策略类型 0：预定义 1：自定义
+	SecurityPolicyType int
+
+	// TLS最低版本
+	TLSVersion string
 }
 
 /*
@@ -984,42 +1212,6 @@ type ULBVServerSet struct {
 
 	// VServer实例的名字
 	VServerName string
-}
-
-/*
-LoggerSet - ulb日志信息
-*/
-type LoggerSet struct {
-
-	// ulb日志上传的bucket
-	BucketName string
-
-	// 上传到bucket使用的token的tokenid
-	TokenID string
-
-	// bucket的token名称
-	TokenName string
-}
-
-/*
-ULBIPSet - DescribeULB
-*/
-type ULBIPSet struct {
-
-	// 弹性IP的带宽值（暂未对外开放）
-	Bandwidth int
-
-	// 弹性IP的带宽类型，枚举值：1 表示是共享带宽，0 普通带宽类型（暂未对外开放）
-	BandwidthType int
-
-	// 弹性IP地址
-	EIP string
-
-	// 弹性IP的ID
-	EIPId string
-
-	// 弹性IP的运营商信息，枚举值为：  Bgp：BGP IP International：国际IP
-	OperatorName string
 }
 
 /*
