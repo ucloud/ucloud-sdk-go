@@ -512,18 +512,6 @@ func (c *ULBClient) CreateListener(req *CreateListenerRequest) (*CreateListenerR
 }
 
 /*
-CreateLoadBalancerParamLabelInfos is request schema for complex param
-*/
-type CreateLoadBalancerParamLabelInfos struct {
-
-	// 标签键
-	Key *string `required:"false"`
-
-	// 标签值
-	Value *string `required:"false"`
-}
-
-/*
 CreateLoadBalancerParamSecGroups is request schema for complex param
 */
 type CreateLoadBalancerParamSecGroups struct {
@@ -533,6 +521,18 @@ type CreateLoadBalancerParamSecGroups struct {
 
 	// 安全组id
 	SecGroupId *string `required:"false"`
+}
+
+/*
+CreateLoadBalancerParamLabelInfos is request schema for complex param
+*/
+type CreateLoadBalancerParamLabelInfos struct {
+
+	// 标签键
+	Key *string `required:"false"`
+
+	// 标签值
+	Value *string `required:"false"`
 }
 
 // CreateLoadBalancerRequest is request schema for CreateLoadBalancer action
@@ -693,59 +693,11 @@ func (c *ULBClient) CreatePolicy(req *CreatePolicyRequest) (*CreatePolicyRespons
 }
 
 /*
-CreateRuleParamRuleActionsInsertHeaderConfig is request schema for complex param
-*/
-type CreateRuleParamRuleActionsInsertHeaderConfig struct {
-
-	// 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
-	Key *string `required:"false"`
-
-	// 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
-	Value *string `required:"false"`
-
-	// 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
-	ValueType *string `required:"false"`
-}
-
-/*
-CreateRuleParamRuleActionsRemoveHeaderConfig is request schema for complex param
-*/
-type CreateRuleParamRuleActionsRemoveHeaderConfig struct {
-
-	// 删除的 header 字段名称，目前只能删除以下几个默认配置的字段X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
-	Key *string `required:"false"`
-}
-
-/*
 CreateRuleParamRuleConditionsPathConfig is request schema for complex param
 */
 type CreateRuleParamRuleConditionsPathConfig struct {
 
 	// 取值。暂时只支持数组长度为1；取值需符合相关条件；路径匹配时必填
-	Values []string `required:"false"`
-}
-
-/*
-CreateRuleParamRuleActionsFixedResponseConfig is request schema for complex param
-*/
-type CreateRuleParamRuleActionsFixedResponseConfig struct {
-
-	// 返回的固定内容。最大支持存储 1 KB，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。
-	Content *string `required:"false"`
-
-	// 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
-	HttpCode *int `required:"false"`
-}
-
-/*
-CreateRuleParamRuleConditionsHostConfig is request schema for complex param
-*/
-type CreateRuleParamRuleConditionsHostConfig struct {
-
-	// 匹配方式。限定枚举值："Regular"/"Wildcard"，默认值："Regular"
-	MatchMode *string `required:"false"`
-
-	// 取值。暂时只支持数组长度为1；取值需符合相关匹配方式的条件；域名匹配时必填
 	Values []string `required:"false"`
 }
 
@@ -756,6 +708,36 @@ type CreateRuleParamRuleActionsBackendConnectionConfig struct {
 
 	// 开启长连接
 	EnablePersistentConnection *bool `required:"false"`
+}
+
+/*
+CreateRuleParamRuleActionsForwardConfigTargets is request schema for complex param
+*/
+type CreateRuleParamRuleActionsForwardConfigTargets struct {
+
+	// 转发的后端服务节点的标识ID。限定在监听器的服务节点池里；数组长度可以是0；转发服务节点配置的数组长度不为0时，Id必填
+	Id *string `required:"false"`
+
+	// 转发的后端服务节点的权重。仅监听器负载均衡算法是加权轮询是有效
+	Weight *int `required:"false"`
+}
+
+/*
+CreateRuleParamRuleActionsForwardConfig is request schema for complex param
+*/
+type CreateRuleParamRuleActionsForwardConfig struct {
+
+	//
+	Targets []CreateRuleParamRuleActionsForwardConfigTargets `required:"false"`
+}
+
+/*
+CreateRuleParamRuleActionsRemoveHeaderConfig is request schema for complex param
+*/
+type CreateRuleParamRuleActionsRemoveHeaderConfig struct {
+
+	// 删除的 header 字段名称，目前只能删除以下几个默认配置的字段X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
+	Key *string `required:"false"`
 }
 
 /*
@@ -783,48 +765,39 @@ type CreateRuleParamRuleActionsCorsConfig struct {
 }
 
 /*
+CreateRuleParamRuleActionsFixedResponseConfig is request schema for complex param
+*/
+type CreateRuleParamRuleActionsFixedResponseConfig struct {
+
+	// 返回的固定内容。最大支持存储 1 KB，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。
+	Content *string `required:"false"`
+
+	// 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
+	HttpCode *int `required:"false"`
+}
+
+/*
+CreateRuleParamRuleActionsInsertHeaderConfig is request schema for complex param
+*/
+type CreateRuleParamRuleActionsInsertHeaderConfig struct {
+
+	// 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+	Key *string `required:"false"`
+
+	// 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+	Value *string `required:"false"`
+
+	// 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+	ValueType *string `required:"false"`
+}
+
+/*
 CreateRuleParamRuleActionsProxyBufferingConfig is request schema for complex param
 */
 type CreateRuleParamRuleActionsProxyBufferingConfig struct {
 
 	// 关闭缓存
 	CloseProxyBuffering *bool `required:"false"`
-}
-
-/*
-CreateRuleParamRuleActionsForwardConfigTargets is request schema for complex param
-*/
-type CreateRuleParamRuleActionsForwardConfigTargets struct {
-
-	// 转发的后端服务节点的标识ID。限定在监听器的服务节点池里；数组长度可以是0；转发服务节点配置的数组长度不为0时，Id必填
-	Id *string `required:"false"`
-
-	// 转发的后端服务节点的权重。仅监听器负载均衡算法是加权轮询是有效
-	Weight *int `required:"false"`
-}
-
-/*
-CreateRuleParamRuleActionsForwardConfig is request schema for complex param
-*/
-type CreateRuleParamRuleActionsForwardConfig struct {
-
-	//
-	Targets []CreateRuleParamRuleActionsForwardConfigTargets `required:"false"`
-}
-
-/*
-CreateRuleParamRuleConditions is request schema for complex param
-*/
-type CreateRuleParamRuleConditions struct {
-
-	//
-	HostConfig *CreateRuleParamRuleConditionsHostConfig `required:"false"`
-
-	//
-	PathConfig *CreateRuleParamRuleConditionsPathConfig `required:"false"`
-
-	// 匹配条件类型。限定枚举值："Host"/"Path"
-	Type *string `required:"true"`
 }
 
 /*
@@ -857,6 +830,33 @@ type CreateRuleParamRuleActions struct {
 	RemoveHeaderConfig *CreateRuleParamRuleActionsRemoveHeaderConfig `required:"false"`
 
 	// 动作类型。限定枚举值："Forward"、"InsertHeader"、"Cors"、"FixedResponse"、"RemoveHeader"。只会处理 Type 对应的结构体。
+	Type *string `required:"true"`
+}
+
+/*
+CreateRuleParamRuleConditionsHostConfig is request schema for complex param
+*/
+type CreateRuleParamRuleConditionsHostConfig struct {
+
+	// 匹配方式。限定枚举值："Regular"/"Wildcard"，默认值："Regular"
+	MatchMode *string `required:"false"`
+
+	// 取值。暂时只支持数组长度为1；取值需符合相关匹配方式的条件；域名匹配时必填
+	Values []string `required:"false"`
+}
+
+/*
+CreateRuleParamRuleConditions is request schema for complex param
+*/
+type CreateRuleParamRuleConditions struct {
+
+	//
+	HostConfig *CreateRuleParamRuleConditionsHostConfig `required:"false"`
+
+	//
+	PathConfig *CreateRuleParamRuleConditionsPathConfig `required:"false"`
+
+	// 匹配条件类型。限定枚举值："Host"/"Path"
 	Type *string `required:"true"`
 }
 
@@ -2793,21 +2793,6 @@ func (c *ULBClient) UpdateBackendBatch(req *UpdateBackendBatchRequest) (*UpdateB
 }
 
 /*
-UpdateListenerAttributeParamStickinessConfig is request schema for complex param
-*/
-type UpdateListenerAttributeParamStickinessConfig struct {
-
-	// （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效；限定字符长度：[0-255]
-	CookieName *string `required:"false"`
-
-	// 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现，网络型负载均衡则基于源IP，保证在对应的空闲超时时间内，同一个源IP送到同一个服务节点。默认值为：false
-	Enabled *bool `required:"false"`
-
-	// （应用型专用）Cookie处理方式。限定枚举值："ServerInsert" / "UserDefined"，不传值则不修改
-	Type *string `required:"false"`
-}
-
-/*
 UpdateListenerAttributeParamHealthCheckConfig is request schema for complex param
 */
 type UpdateListenerAttributeParamHealthCheckConfig struct {
@@ -2847,6 +2832,21 @@ type UpdateListenerAttributeParamHealthCheckConfig struct {
 
 	// （应用型专用）判定成功的连续次数
 	UpCounts *int `required:"false"`
+}
+
+/*
+UpdateListenerAttributeParamStickinessConfig is request schema for complex param
+*/
+type UpdateListenerAttributeParamStickinessConfig struct {
+
+	// （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效；限定字符长度：[0-255]
+	CookieName *string `required:"false"`
+
+	// 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现，网络型负载均衡则基于源IP，保证在对应的空闲超时时间内，同一个源IP送到同一个服务节点。默认值为：false
+	Enabled *bool `required:"false"`
+
+	// （应用型专用）Cookie处理方式。限定枚举值："ServerInsert" / "UserDefined"，不传值则不修改
+	Type *string `required:"false"`
 }
 
 // UpdateListenerAttributeRequest is request schema for UpdateListenerAttribute action
@@ -3176,6 +3176,15 @@ func (c *ULBClient) UpdatePolicy(req *UpdatePolicyRequest) (*UpdatePolicyRespons
 }
 
 /*
+UpdateRuleAttributeParamRuleActionsBackendConnectionConfig is request schema for complex param
+*/
+type UpdateRuleAttributeParamRuleActionsBackendConnectionConfig struct {
+
+	// 开启长连接
+	EnablePersistentConnection *bool `required:"false"`
+}
+
+/*
 UpdateRuleAttributeParamRuleActionsCorsConfig is request schema for complex param
 */
 type UpdateRuleAttributeParamRuleActionsCorsConfig struct {
@@ -3200,15 +3209,6 @@ type UpdateRuleAttributeParamRuleActionsCorsConfig struct {
 }
 
 /*
-UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig is request schema for complex param
-*/
-type UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig struct {
-
-	// 删除的 header 字段名称，目前只能删除以下几个默认配置的字段X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
-	Key *string `required:"false"`
-}
-
-/*
 UpdateRuleAttributeParamRuleActionsProxyBufferingConfig is request schema for complex param
 */
 type UpdateRuleAttributeParamRuleActionsProxyBufferingConfig struct {
@@ -3218,12 +3218,12 @@ type UpdateRuleAttributeParamRuleActionsProxyBufferingConfig struct {
 }
 
 /*
-UpdateRuleAttributeParamRuleActionsBackendConnectionConfig is request schema for complex param
+UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig is request schema for complex param
 */
-type UpdateRuleAttributeParamRuleActionsBackendConnectionConfig struct {
+type UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig struct {
 
-	// 开启长连接
-	EnablePersistentConnection *bool `required:"false"`
+	// 删除的 header 字段名称，目前只能删除以下几个默认配置的字段X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
+	Key *string `required:"false"`
 }
 
 /*
@@ -3248,63 +3248,6 @@ type UpdateRuleAttributeParamRuleActionsForwardConfigTargets struct {
 
 	// 转发的后端服务节点的权重。仅监听器负载均衡算法是加权轮询是有效
 	Weight *int `required:"false"`
-}
-
-/*
-UpdateRuleAttributeParamRuleActionsForwardConfig is request schema for complex param
-*/
-type UpdateRuleAttributeParamRuleActionsForwardConfig struct {
-
-	//
-	Targets []UpdateRuleAttributeParamRuleActionsForwardConfigTargets `required:"false"`
-}
-
-/*
-UpdateRuleAttributeParamRuleActionsInsertHeaderConfig is request schema for complex param
-*/
-type UpdateRuleAttributeParamRuleActionsInsertHeaderConfig struct {
-
-	// 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
-	Key *string `required:"false"`
-
-	// 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
-	Value *string `required:"false"`
-
-	// 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
-	ValueType *string `required:"false"`
-}
-
-/*
-UpdateRuleAttributeParamRuleActions is request schema for complex param
-*/
-type UpdateRuleAttributeParamRuleActions struct {
-
-	//
-	BackendConnectionConfig *UpdateRuleAttributeParamRuleActionsBackendConnectionConfig `required:"false"`
-
-	//
-	CorsConfig *UpdateRuleAttributeParamRuleActionsCorsConfig `required:"false"`
-
-	//
-	FixedResponseConfig *UpdateRuleAttributeParamRuleActionsFixedResponseConfig `required:"false"`
-
-	//
-	ForwardConfig *UpdateRuleAttributeParamRuleActionsForwardConfig `required:"false"`
-
-	//
-	InsertHeaderConfig *UpdateRuleAttributeParamRuleActionsInsertHeaderConfig `required:"false"`
-
-	// 转发规则动作执行的顺序，取值为1~1000，按值从小到大执行动作。值不能为空，不能重复。Forward、FixedResponse 类型的动作不判断 Order，最后一个执行
-	Order *int `required:"false"`
-
-	//
-	ProxyBufferingConfig *UpdateRuleAttributeParamRuleActionsProxyBufferingConfig `required:"false"`
-
-	//
-	RemoveHeaderConfig *UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig `required:"false"`
-
-	// 动作类型。限定枚举值："Forward"；RuleActions数组长度不为0时必填
-	Type *string `required:"false"`
 }
 
 /*
@@ -3340,6 +3283,63 @@ type UpdateRuleAttributeParamRuleConditions struct {
 	PathConfig *UpdateRuleAttributeParamRuleConditionsPathConfig `required:"false"`
 
 	// 匹配条件类型。限定枚举值："Host"/"Path"；RuleConditions数组长度不为0时必填
+	Type *string `required:"false"`
+}
+
+/*
+UpdateRuleAttributeParamRuleActionsInsertHeaderConfig is request schema for complex param
+*/
+type UpdateRuleAttributeParamRuleActionsInsertHeaderConfig struct {
+
+	// 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+	Key *string `required:"false"`
+
+	// 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+	Value *string `required:"false"`
+
+	// 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+	ValueType *string `required:"false"`
+}
+
+/*
+UpdateRuleAttributeParamRuleActionsForwardConfig is request schema for complex param
+*/
+type UpdateRuleAttributeParamRuleActionsForwardConfig struct {
+
+	//
+	Targets []UpdateRuleAttributeParamRuleActionsForwardConfigTargets `required:"false"`
+}
+
+/*
+UpdateRuleAttributeParamRuleActions is request schema for complex param
+*/
+type UpdateRuleAttributeParamRuleActions struct {
+
+	//
+	BackendConnectionConfig *UpdateRuleAttributeParamRuleActionsBackendConnectionConfig `required:"false"`
+
+	//
+	CorsConfig *UpdateRuleAttributeParamRuleActionsCorsConfig `required:"false"`
+
+	//
+	FixedResponseConfig *UpdateRuleAttributeParamRuleActionsFixedResponseConfig `required:"false"`
+
+	//
+	ForwardConfig *UpdateRuleAttributeParamRuleActionsForwardConfig `required:"false"`
+
+	//
+	InsertHeaderConfig *UpdateRuleAttributeParamRuleActionsInsertHeaderConfig `required:"false"`
+
+	// 转发规则动作执行的顺序，取值为1~1000，按值从小到大执行动作。值不能为空，不能重复。Forward、FixedResponse 类型的动作不判断 Order，最后一个执行
+	Order *int `required:"false"`
+
+	//
+	ProxyBufferingConfig *UpdateRuleAttributeParamRuleActionsProxyBufferingConfig `required:"false"`
+
+	//
+	RemoveHeaderConfig *UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig `required:"false"`
+
+	// 动作类型。限定枚举值："Forward"；RuleActions数组长度不为0时必填
 	Type *string `required:"false"`
 }
 
