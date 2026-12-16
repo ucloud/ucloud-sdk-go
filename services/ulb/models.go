@@ -54,6 +54,42 @@ type BackendSet struct {
 }
 
 /*
+QueryUnit -
+*/
+type QueryUnit struct {
+
+	//
+	Key string
+
+	//
+	Value string
+}
+
+/*
+CorsConfigSet - 跨域相关配置
+*/
+type CorsConfigSet struct {
+
+	// 是否允许携带凭证信息。取值：on：是。off：否。
+	AllowCredentials string
+
+	// 允许跨域的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
+	AllowHeaders []string
+
+	// 选择跨域访问时允许的 HTTP 方法。取值：GETPOSTPUTDELETEHEADOPTIONSPATCH
+	AllowMethods []string
+
+	// 允许的访问来源列表。支持只配置一个元素*，或配置一个或多个值。单个值必须以http://或者https://开头，后边加一个正确的域名或一级泛域名。（例：http://*.test.abc.example.com）单个值可以不加端口，也可以指定端口，端口范围：1~65535。最多支持5个值
+	AllowOrigin []string
+
+	// 允许暴露的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
+	ExposeHeaders []string
+
+	// 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
+	MaxAge int
+}
+
+/*
 FixedResponseConfigSet - 静态返回相关配置
 */
 type FixedResponseConfigSet struct {
@@ -63,6 +99,153 @@ type FixedResponseConfigSet struct {
 
 	// 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
 	HttpCode int
+}
+
+/*
+ProxyBufferingConfig - 缓存配置
+*/
+type ProxyBufferingConfig struct {
+
+	// 关闭缓存
+	CloseProxyBuffering bool
+}
+
+/*
+RemoveHeaderConfigSet - 删除 header 相关配置
+*/
+type RemoveHeaderConfigSet struct {
+
+	// 删除的 header 字段名称，目前只能删除以下几个默认配置的字段: X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
+	Key string
+}
+
+/*
+BackendConnectionConfig - 后向连接配置
+*/
+type BackendConnectionConfig struct {
+
+	// 是否开启长连接
+	EnablePersistentConnection bool
+}
+
+/*
+ForwardTargetSet - 转发的后端服务节点
+*/
+type ForwardTargetSet struct {
+
+	// 服务节点的标识ID
+	Id string
+
+	// 权重。仅监听器负载均衡算法是加权轮询是有效；取值范围[1-100]，默认值为1
+	Weight int
+}
+
+/*
+ForwardConfigSet - 转发服务节点相关配置
+*/
+type ForwardConfigSet struct {
+
+	// 转发的后端服务节点。限定在监听器的服务节点池里；数组长度可以为0。具体结构详见 ForwardTargetSet
+	Targets []ForwardTargetSet
+}
+
+/*
+InsertHeaderConfigSet - 插入 header 相关配置
+*/
+type InsertHeaderConfigSet struct {
+
+	// 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+	Key string
+
+	// 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+	Value string
+
+	// 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+	ValueType string
+}
+
+/*
+RuleAction - 转发动作
+*/
+type RuleAction struct {
+
+	// 开启长连接
+	BackendConnectionConfig BackendConnectionConfig
+
+	// 跨域相关配置，对应 type 值: "Cors"。具体结构详见 CorsConfigSet
+	CorsConfig CorsConfigSet
+
+	// 静态返回相关配置，对应 type 值: "FixedResponse"。具体结构详见 FixedResponseConfigSet
+	FixedResponseConfig FixedResponseConfigSet
+
+	// 转发服务节点相关配置，对应 type 值: "Forward"。具体结构详见 ForwardConfigSet
+	ForwardConfig ForwardConfigSet
+
+	// 插入 header 相关配置，对应 type 值: "InsertHeader"。具体结构详见 InsertHeaderConfigSet
+	InsertHeaderConfig InsertHeaderConfigSet
+
+	// 转发规则动作执行的顺序，取值为1~1000，按值从小到大执行动作。值不能为空，不能重复。Forward、FixedResponse 类型的动作不判断 Order，最后一个执行
+	Order int
+
+	// 关闭缓存
+	ProxyBufferingConfig ProxyBufferingConfig
+
+	// 删除 header 相关配置，对应 type 值: "RemoveHeader"。具体结构详见 RemoveHeaderConfigSet
+	RemoveHeaderConfig RemoveHeaderConfigSet
+
+	// 动作类型。限定枚举值：Forward、"InsertHeader"、"Cors"、"FixedResponse"、"RemoveHeader"
+	Type string
+}
+
+/*
+PathConfigSet - 路径相关配置
+*/
+type PathConfigSet struct {
+
+	// 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+	Values []string
+}
+
+/*
+HostUnit - 域名配置单元
+*/
+type HostUnit struct {
+
+	//
+	Value string
+
+	// 仅支持Regular/Wildcard
+	ValueMatchMode string
+}
+
+/*
+HostConfigV2 - 域名匹配配置V2
+*/
+type HostConfigV2 struct {
+
+	//
+	Values []HostUnit
+}
+
+/*
+QueryStringConfig -
+*/
+type QueryStringConfig struct {
+
+	//
+	Values []QueryUnit
+}
+
+/*
+CookieUnit - Cookie配置单元
+*/
+type CookieUnit struct {
+
+	//
+	Key string
+
+	//
+	Value string
 }
 
 /*
@@ -78,6 +261,186 @@ type StickinessConfigSet struct {
 
 	// （应用型专用）Cookie处理方式。限定枚举值： ServerInsert -> 自动生成KEY；UserDefined -> 用户自定义KEY
 	Type string
+}
+
+/*
+HeaderUnit - Header配置单元
+*/
+type HeaderUnit struct {
+
+	//
+	Key string
+
+	//
+	Value string
+}
+
+/*
+HeaderConfig - Header匹配配置
+*/
+type HeaderConfig struct {
+
+	//
+	Values []HeaderUnit
+}
+
+/*
+HostConfigSet - 域名相关配置
+*/
+type HostConfigSet struct {
+
+	// 匹配方式。限定枚举值：Regular-正则，Wildcard-泛域名； 默认值：Regular
+	MatchMode string
+
+	// 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+	Values []string
+}
+
+/*
+PathConfigV2 - 路径匹配配置V2
+*/
+type PathConfigV2 struct {
+
+	//
+	Values []string
+}
+
+/*
+HealthCheckConfigSet - 健康检查相关配置
+*/
+type HealthCheckConfigSet struct {
+
+	// （应用型专用）HTTP检查域名。 当Type为HTTP/GRPC时，此字段有意义，代表HTTP检查域名
+	Domain string
+
+	// （应用型专用）判定失败的连续次数
+	DownCounts int
+
+	// 是否开启健康检查功能。 默认值为：true
+	Enabled bool
+
+	// （应用型专用）检查协议
+	HTTPVersion string
+
+	// （应用型专用）间隔时间，秒，必须大于TimeOut
+	Interval int
+
+	// （应用型专用）HTTP检查方法。当Type为HTTP/GRPC时，此字段有意义，代表HTTP检查方法
+	Method string
+
+	// （应用型专用）HTTP检查路径。当Type为HTTP/GRPC时，此字段有意义，代表HTTP检查路径
+	Path string
+
+	// （应用型专用）端口
+	Port int
+
+	// （应用型专用）检查预期状态码。HTTP时为2xx,3xx格式(逗号分隔)，GRPC时为数字码(逗号分隔)。
+	ResponseCode string
+
+	// （应用型专用）超时时间，秒，必须小于Interval
+	TimeOut int
+
+	// 健康检查方式。应用型限定取值： Port -> 端口检查；HTTP -> HTTP检查；GRPC -> GRPC检测； 默认值：Port
+	Type string
+
+	// （应用型专用）判定成功的连续次数
+	UpCounts int
+}
+
+/*
+RemoveRespHeaderConfig -
+*/
+type RemoveRespHeaderConfig struct {
+
+	//
+	Key string
+}
+
+/*
+RespRuleAction -
+*/
+type RespRuleAction struct {
+
+	// 插入响应头相关配置。Type为InsertRespHeader时必填。具体结构详见 InsertHeaderConfig
+	InsertRespHeaderConfig InsertHeaderConfigSet
+
+	// 移除响应头相关配置。Type为RemoveRespHeader时必填。具体结构详见 RemoveRespHeaderConfig
+	RemoveRespHeaderConfig RemoveRespHeaderConfig
+
+	// 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
+	Type string
+}
+
+/*
+MethodConfig -
+*/
+type MethodConfig struct {
+
+	//
+	Values []string
+}
+
+/*
+SourceIpConfig -
+*/
+type SourceIpConfig struct {
+
+	//
+	Values []string
+}
+
+/*
+CookieConfig - Cookie配置
+*/
+type CookieConfig struct {
+
+	//
+	Values []CookieUnit
+}
+
+/*
+RuleCondition - 转发规则匹配条件
+*/
+type RuleCondition struct {
+
+	// cookie相关配置。Type为Cookie时必填。具体结构详见 CookieConfig
+	CookieConfig CookieConfig
+
+	// header相关配置。Type为Header时必填。具体结构详见 HeaderConfig
+	HeaderConfig HeaderConfig
+
+	// 域名相关配置。Type为Host时必填。具体结构详见 HostConfigSet
+	HostConfig HostConfigSet
+
+	// 域名相关配置。Type为HostV2时必填。具体结构详见 HostConfigV2
+	HostConfigV2 HostConfigV2
+
+	// Method相关配置。Type为Method时必填。具体结构详见 MethodConfig
+	MethodConfig MethodConfig
+
+	// 路径相关配置。Type为Path时必填。具体结构详见 PathConfigSet
+	PathConfig PathConfigSet
+
+	// 路径相关配置。Type为PathV2时必填。具体结构详见 PathConfigV2
+	PathConfigV2 PathConfigV2
+
+	// QueryString相关配置。Type为QueryString时必填。具体结构详见 QueryStringConfig
+	QueryStringConfig QueryStringConfig
+
+	// SourceIp相关配置。Type为SourceIp时必填。具体结构详见 SourceIpConfig
+	SourceIpConfig SourceIpConfig
+
+	// 匹配条件类型。限定枚举值：Host，Path，HostV2,PathV2,Header,QueryString,Method,Cookie,SourceIp
+	Type string
+}
+
+/*
+RespCodeConfig -
+*/
+type RespCodeConfig struct {
+
+	//
+	Values []string
 }
 
 /*
@@ -123,158 +486,17 @@ type Target struct {
 }
 
 /*
-CorsConfigSet - 跨域相关配置
+RespRuleCondition -
 */
-type CorsConfigSet struct {
+type RespRuleCondition struct {
 
-	// 是否允许携带凭证信息。取值：on：是。off：否。
-	AllowCredentials string
+	// 响应码相关配置。Type为RespCode时必填。具体结构详见 RespCodeConfig
+	RespCodeConfig RespCodeConfig
 
-	// 允许跨域的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
-	AllowHeaders []string
+	// 响应头相关配置。Type为RespHeader时必填。具体结构详见 RespHeaderConfig
+	RespHeaderConfig HeaderConfig
 
-	// 选择跨域访问时允许的 HTTP 方法。取值：GETPOSTPUTDELETEHEADOPTIONSPATCH
-	AllowMethods []string
-
-	// 允许的访问来源列表。支持只配置一个元素*，或配置一个或多个值。单个值必须以http://或者https://开头，后边加一个正确的域名或一级泛域名。（例：http://*.test.abc.example.com）单个值可以不加端口，也可以指定端口，端口范围：1~65535。最多支持5个值
-	AllowOrigin []string
-
-	// 允许暴露的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
-	ExposeHeaders []string
-
-	// 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
-	MaxAge int
-}
-
-/*
-ForwardTargetSet - 转发的后端服务节点
-*/
-type ForwardTargetSet struct {
-
-	// 服务节点的标识ID
-	Id string
-
-	// 权重。仅监听器负载均衡算法是加权轮询是有效；取值范围[1-100]，默认值为1
-	Weight int
-}
-
-/*
-ForwardConfigSet - 转发服务节点相关配置
-*/
-type ForwardConfigSet struct {
-
-	// 转发的后端服务节点。限定在监听器的服务节点池里；数组长度可以为0。具体结构详见 ForwardTargetSet
-	Targets []ForwardTargetSet
-}
-
-/*
-ProxyBufferingConfig - 缓存配置
-*/
-type ProxyBufferingConfig struct {
-
-	// 关闭缓存
-	CloseProxyBuffering bool
-}
-
-/*
-BackendConnectionConfig - 后向连接配置
-*/
-type BackendConnectionConfig struct {
-
-	// 是否开启长连接
-	EnablePersistentConnection bool
-}
-
-/*
-InsertHeaderConfigSet - 插入 header 相关配置
-*/
-type InsertHeaderConfigSet struct {
-
-	// 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
-	Key string
-
-	// 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
-	Value string
-
-	// 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
-	ValueType string
-}
-
-/*
-RemoveHeaderConfigSet - 删除 header 相关配置
-*/
-type RemoveHeaderConfigSet struct {
-
-	// 删除的 header 字段名称，目前只能删除以下几个默认配置的字段: X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
-	Key string
-}
-
-/*
-RuleAction - 转发动作
-*/
-type RuleAction struct {
-
-	// 开启长连接
-	BackendConnectionConfig BackendConnectionConfig
-
-	// 跨域相关配置，对应 type 值: "Cors"。具体结构详见 CorsConfigSet
-	CorsConfig CorsConfigSet
-
-	// 静态返回相关配置，对应 type 值: "FixedResponse"。具体结构详见 FixedResponseConfigSet
-	FixedResponseConfig FixedResponseConfigSet
-
-	// 转发服务节点相关配置，对应 type 值: "Forward"。具体结构详见 ForwardConfigSet
-	ForwardConfig ForwardConfigSet
-
-	// 插入 header 相关配置，对应 type 值: "InsertHeader"。具体结构详见 InsertHeaderConfigSet
-	InsertHeaderConfig InsertHeaderConfigSet
-
-	// 转发规则动作执行的顺序，取值为1~1000，按值从小到大执行动作。值不能为空，不能重复。Forward、FixedResponse 类型的动作不判断 Order，最后一个执行
-	Order int
-
-	// 关闭缓存
-	ProxyBufferingConfig ProxyBufferingConfig
-
-	// 删除 header 相关配置，对应 type 值: "RemoveHeader"。具体结构详见 RemoveHeaderConfigSet
-	RemoveHeaderConfig RemoveHeaderConfigSet
-
-	// 动作类型。限定枚举值：Forward、"InsertHeader"、"Cors"、"FixedResponse"、"RemoveHeader"
-	Type string
-}
-
-/*
-HostConfigSet - 域名相关配置
-*/
-type HostConfigSet struct {
-
-	// 匹配方式。限定枚举值：Regular-正则，Wildcard-泛域名； 默认值：Regular
-	MatchMode string
-
-	// 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
-	Values []string
-}
-
-/*
-PathConfigSet - 路径相关配置
-*/
-type PathConfigSet struct {
-
-	// 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
-	Values []string
-}
-
-/*
-RuleCondition - 转发规则匹配条件
-*/
-type RuleCondition struct {
-
-	// 域名相关配置。Type为Host时必填。具体结构详见 HostConfigSet
-	HostConfig HostConfigSet
-
-	// 路径相关配置。Type为Path时必填。具体结构详见 PathConfigSet
-	PathConfig PathConfigSet
-
-	// 匹配条件类型。限定枚举值：Host，Path
+	// 匹配条件类型。限定枚举值：RespHeader,RespCode
 	Type string
 }
 
@@ -283,8 +505,14 @@ Rule - （应用型专用）转发规则信息
 */
 type Rule struct {
 
+	// 转发规则方向
+	Direction string
+
 	// 是否为默认转发规则
 	IsDefault bool
+
+	// 转发规则优先级
+	Order int
 
 	// 当转发的服务节点为空时，规则是否忽略
 	Pass bool
@@ -297,6 +525,12 @@ type Rule struct {
 
 	// 转发规则的ID
 	RuleId string
+
+	// 响应方向转发规则动作
+	RuleRespActions []RespRuleAction
+
+	// 响应方向转发规则条件
+	RuleRespConditions []RespRuleCondition
 }
 
 /*
@@ -309,48 +543,6 @@ type Certificate struct {
 
 	// 证书ID
 	SSLId string
-}
-
-/*
-HealthCheckConfigSet - 健康检查相关配置
-*/
-type HealthCheckConfigSet struct {
-
-	// （应用型专用）HTTP检查域名。 当Type为HTTP/GRPC时，此字段有意义，代表HTTP检查域名
-	Domain string
-
-	// （应用型专用）判定失败的连续次数
-	DownCounts int
-
-	// 是否开启健康检查功能。 默认值为：true
-	Enabled bool
-
-	// （应用型专用）检查协议
-	HTTPVersion string
-
-	// （应用型专用）间隔时间，秒，必须大于TimeOut
-	Interval int
-
-	// （应用型专用）HTTP检查方法。当Type为HTTP/GRPC时，此字段有意义，代表HTTP检查方法
-	Method string
-
-	// （应用型专用）HTTP检查路径。当Type为HTTP/GRPC时，此字段有意义，代表HTTP检查路径
-	Path string
-
-	// （应用型专用）端口
-	Port int
-
-	// （应用型专用）检查预期状态码。HTTP时为2xx,3xx格式(逗号分隔)，GRPC时为数字码(逗号分隔)。
-	ResponseCode string
-
-	// （应用型专用）超时时间，秒，必须小于Interval
-	TimeOut int
-
-	// 健康检查方式。应用型限定取值： Port -> 端口检查；HTTP -> HTTP检查；GRPC -> GRPC检测； 默认值：Port
-	Type string
-
-	// （应用型专用）判定成功的连续次数
-	UpCounts int
 }
 
 /*
@@ -417,165 +609,42 @@ type Listener struct {
 }
 
 /*
-SourceIpConfig -
+FirewallSet - ulb防火墙信息
 */
-type SourceIpConfig struct {
+type FirewallSet struct {
 
-	//
-	Values []string
+	// 防火墙ID
+	FirewallId string
+
+	// 防火墙名称
+	FirewallName string
 }
 
 /*
-MethodConfig -
+IPInfo - 绑定的IP信息
 */
-type MethodConfig struct {
+type IPInfo struct {
 
-	//
-	Values []string
-}
+	// 网络模式。 限定枚举值：Internet -> 互联网，Intranet -> 内联网
+	AddressType string
 
-/*
-QueryUnit -
-*/
-type QueryUnit struct {
+	// 带宽值。单位M
+	Bandwidth int
 
-	//
-	Key string
+	// 带宽类型。限定枚举值：1 -> 共享带宽，0 -> 普通带宽类型
+	BandwidthType int
 
-	//
-	Value string
-}
+	// IP地址
+	IP string
 
-/*
-QueryStringConfig -
-*/
-type QueryStringConfig struct {
+	// IP协议版本
+	IPVersion string
 
-	//
-	Values []QueryUnit
-}
+	// 唯一标识ID
+	Id string
 
-/*
-HostUnit - 域名配置单元
-*/
-type HostUnit struct {
-
-	//
-	Value string
-
-	// 仅支持Regular/Wildcard
-	ValueMatchMode string
-}
-
-/*
-HostConfigV2 - 域名匹配配置V2
-*/
-type HostConfigV2 struct {
-
-	//
-	Values []HostUnit
-}
-
-/*
-PathConfigV2 - 路径匹配配置V2
-*/
-type PathConfigV2 struct {
-
-	//
-	Values []string
-}
-
-/*
-CookieUnit - Cookie配置单元
-*/
-type CookieUnit struct {
-
-	//
-	Key string
-
-	//
-	Value string
-}
-
-/*
-CookieConfig - Cookie配置
-*/
-type CookieConfig struct {
-
-	//
-	Values []CookieUnit
-}
-
-/*
-HeaderUnit - Header配置单元
-*/
-type HeaderUnit struct {
-
-	//
-	Key string
-
-	//
-	Value string
-}
-
-/*
-HeaderConfig - Header匹配配置
-*/
-type HeaderConfig struct {
-
-	//
-	Values []HeaderUnit
-}
-
-/*
-RespCodeConfig -
-*/
-type RespCodeConfig struct {
-
-	//
-	Values []string
-}
-
-/*
-SecGroupInfo - 安全组详细信息
-*/
-type SecGroupInfo struct {
-
-	// 安全组名称
-	Name string
-
-	// 优先级
-	Priority int
-
-	// 安全组id
-	SecgroupId string
-
-	// 安全组所属vpc id
-	VPCId string
-}
-
-/*
-RemoveRespHeaderConfig -
-*/
-type RemoveRespHeaderConfig struct {
-
-	//
-	Key string
-}
-
-/*
-RespRuleAction -
-*/
-type RespRuleAction struct {
-
-	// 插入响应头相关配置。Type为InsertRespHeader时必填。具体结构详见 InsertHeaderConfig
-	InsertRespHeaderConfig InsertHeaderConfigSet
-
-	// 移除响应头相关配置。Type为RemoveRespHeader时必填。具体结构详见 RemoveRespHeaderConfig
-	RemoveRespHeaderConfig RemoveRespHeaderConfig
-
-	// 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
-	Type string
+	// 外网IP的运营商信息。枚举值为：Telecom -> 电信，Unicom -> 联通，International -> 国际IP，Bgp -> BGP，Duplet -> 双线（电信+联通双线路），BGPPro -> 精品BGP，China-mobile -> 中国移动，Anycast -> AnycastEIP
+	OperatorName string
 }
 
 /*
@@ -621,57 +690,21 @@ type AccessLogConfigSet struct {
 }
 
 /*
-RespRuleCondition -
+SecGroupInfo - 安全组详细信息
 */
-type RespRuleCondition struct {
+type SecGroupInfo struct {
 
-	// 响应码相关配置。Type为RespCode时必填。具体结构详见 RespCodeConfig
-	RespCodeConfig RespCodeConfig
+	// 安全组名称
+	Name string
 
-	// 响应头相关配置。Type为RespHeader时必填。具体结构详见 RespHeaderConfig
-	RespHeaderConfig HeaderConfig
+	// 优先级
+	Priority int
 
-	// 匹配条件类型。限定枚举值：RespHeader,RespCode
-	Type string
-}
+	// 安全组id
+	SecgroupId string
 
-/*
-FirewallSet - ulb防火墙信息
-*/
-type FirewallSet struct {
-
-	// 防火墙ID
-	FirewallId string
-
-	// 防火墙名称
-	FirewallName string
-}
-
-/*
-IPInfo - 绑定的IP信息
-*/
-type IPInfo struct {
-
-	// 网络模式。 限定枚举值：Internet -> 互联网，Intranet -> 内联网
-	AddressType string
-
-	// 带宽值。单位M
-	Bandwidth int
-
-	// 带宽类型。限定枚举值：1 -> 共享带宽，0 -> 普通带宽类型
-	BandwidthType int
-
-	// IP地址
-	IP string
-
-	// IP协议版本
-	IPVersion string
-
-	// 唯一标识ID
-	Id string
-
-	// 外网IP的运营商信息。枚举值为：Telecom -> 电信，Unicom -> 联通，International -> 国际IP，Bgp -> BGP，Duplet -> 双线（电信+联通双线路），BGPPro -> 精品BGP，China-mobile -> 中国移动，Anycast -> AnycastEIP
-	OperatorName string
+	// 安全组所属vpc id
+	VPCId string
 }
 
 /*
@@ -1068,27 +1101,6 @@ type ULBPolicySet struct {
 }
 
 /*
-BindSecurityPolicy - VServer绑定的安全策略组信息
-*/
-type BindSecurityPolicy struct {
-
-	// 加密套件
-	SSLCiphers []string
-
-	// 安全策略组ID
-	SecurityPolicyId string
-
-	// 安全策略组名称
-	SecurityPolicyName string
-
-	// 安全策略类型 0：预定义 1：自定义
-	SecurityPolicyType int
-
-	// TLS最低版本
-	TLSVersion string
-}
-
-/*
 ULBBackendSet - DescribeULB
 */
 type ULBBackendSet struct {
@@ -1137,6 +1149,27 @@ type ULBBackendSet struct {
 
 	// 后端RS权重（在加权轮询算法下有效）
 	Weight int
+}
+
+/*
+BindSecurityPolicy - VServer绑定的安全策略组信息
+*/
+type BindSecurityPolicy struct {
+
+	// 加密套件
+	SSLCiphers []string
+
+	// 安全策略组ID
+	SecurityPolicyId string
+
+	// 安全策略组名称
+	SecurityPolicyName string
+
+	// 安全策略类型 0：预定义 1：自定义
+	SecurityPolicyType int
+
+	// TLS最低版本
+	TLSVersion string
 }
 
 /*
