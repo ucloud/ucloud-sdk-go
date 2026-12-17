@@ -67,6 +67,15 @@ func (c *UHostClient) AddUHostToIsolationGroup(req *AddUHostToIsolationGroupRequ
 }
 
 /*
+CheckUHostResourceCapacityParamFeatures is request schema for complex param
+*/
+type CheckUHostResourceCapacityParamFeatures struct {
+
+	// 弹性网卡特性。开启了弹性网卡权限位，此特性才生效，默认 false 未开启，true 开启，仅与 NetCapability Normal 兼容。
+	UNI *bool `required:"false"`
+}
+
+/*
 CheckUHostResourceCapacityParamDisksCustomBackup is request schema for complex param
 */
 type CheckUHostResourceCapacityParamDisksCustomBackup struct {
@@ -109,15 +118,6 @@ type CheckUHostResourceCapacityParamDisks struct {
 
 	// 磁盘类型。请参考[[api:uhost-api:disk_type|磁盘类型]]。
 	Type *string `required:"true"`
-}
-
-/*
-CheckUHostResourceCapacityParamFeatures is request schema for complex param
-*/
-type CheckUHostResourceCapacityParamFeatures struct {
-
-	// 弹性网卡特性。开启了弹性网卡权限位，此特性才生效，默认 false 未开启，true 开启，仅与 NetCapability Normal 兼容。
-	UNI *bool `required:"false"`
 }
 
 // CheckUHostResourceCapacityRequest is request schema for CheckUHostResourceCapacity action
@@ -435,63 +435,6 @@ func (c *UHostClient) CreateIsolationGroup(req *CreateIsolationGroupRequest) (*C
 }
 
 /*
-CreateUHostInstanceParamVolumes is request schema for complex param
-*/
-type CreateUHostInstanceParamVolumes struct {
-}
-
-/*
-UHostDiskCustomBackup is request schema for complex param
-*/
-type UHostDiskCustomBackup struct {
-
-	// Disks.N.BackupMode为"Custom"时，进行设置, 以5天级为基础进行倍数扩增，如5、10、15、20、25、30。
-	Day *string `required:"false"`
-
-	// Disks.N.BackupMode为"Custom"时，进行设置, 以24小时级为基础进行倍数扩增，如24、48、72、96。
-	Hour *string `required:"false"`
-
-	// Disks.N.BackupMode为"Custom"时，进行设置, 以12小时秒级为基础进行倍数扩增，如12、24、36、48。
-	Journal *string `required:"false"`
-}
-
-/*
-UHostDisk is request schema for complex param
-*/
-type UHostDisk struct {
-
-	// 指定快照备份策略。当Disks.N.BackupType为"SNAPSHOT"时此参数生效。枚举值："Base"：标准版，"Ultimate"：旗舰版，"Custom"：自定义备份链；默认值："Base"。
-	BackupMode *string `required:"false"`
-
-	// 磁盘备份方案。枚举值：\\ > NONE，无备份 \\ > SNAPSHOT，快照 \\当前磁盘支持的备份模式参考 [[api:uhost-api:disk_type|磁盘类型]],默认值:NONE
-	BackupType *string `required:"false"`
-
-	// 云盘代金券id。不适用于系统盘/本地盘。请通过DescribeCoupon接口查询，或登录用户中心查看
-	CouponId *string `required:"false"`
-
-	//
-	CustomBackup *UHostDiskCustomBackup `required:"false"`
-
-	// 【功能仅部分可用区开放，详询技术支持】磁盘是否加密。加密：true, 不加密: false加密必须传入对应的的KmsKeyId,默认值false
-	Encrypted *bool `required:"false"`
-
-	// 是否是系统盘。枚举值：\\ > True，是系统盘 \\ > False，是数据盘（默认）。Disks数组中有且只能有一块盘是系统盘。
-	IsBoot *string `required:"true"`
-
-	// 【功能仅部分可用区开放，详询技术支持】kms key id。选择加密盘时必填。
-	KmsKeyId *string `required:"false"`
-
-	// 磁盘大小，单位GB。请参考[[api:uhost-api:disk_type|磁盘类型]]。
-	Size *int `required:"true"`
-
-	// 从快照创建盘时所用快照id，目前仅支持数据盘
-	SnapshotId *string `required:"false"`
-
-	// 磁盘类型。请参考[[api:uhost-api:disk_type|磁盘类型]]。
-	Type *string `required:"true"`
-}
-
-/*
 CreateUHostInstanceParamNetworkInterfaceEIP is request schema for complex param
 */
 type CreateUHostInstanceParamNetworkInterfaceEIP struct {
@@ -513,18 +456,6 @@ type CreateUHostInstanceParamNetworkInterfaceEIP struct {
 
 	// 绑定的共享带宽Id，仅当PayMode为ShareBandwidth时有效
 	ShareBandwidthId *string `required:"false"`
-}
-
-/*
-CreateUHostInstanceParamLabels is request schema for complex param
-*/
-type CreateUHostInstanceParamLabels struct {
-
-	// 用户资源标签的键值
-	Key *string `required:"false"`
-
-	// 用户资源标签的值
-	Value *string `required:"false"`
 }
 
 /*
@@ -567,6 +498,39 @@ type CreateUHostInstanceParamFeatures struct {
 }
 
 /*
+UHostDiskCustomBackup is request schema for complex param
+*/
+type UHostDiskCustomBackup struct {
+
+	// Disks.N.BackupMode为"Custom"时，进行设置, 以5天级为基础进行倍数扩增，如5、10、15、20、25、30。
+	Day *string `required:"false"`
+
+	// Disks.N.BackupMode为"Custom"时，进行设置, 以24小时级为基础进行倍数扩增，如24、48、72、96。
+	Hour *string `required:"false"`
+
+	// Disks.N.BackupMode为"Custom"时，进行设置, 以12小时秒级为基础进行倍数扩增，如12、24、36、48。
+	Journal *string `required:"false"`
+}
+
+/*
+CreateUHostInstanceParamVolumes is request schema for complex param
+*/
+type CreateUHostInstanceParamVolumes struct {
+}
+
+/*
+CreateUHostInstanceParamLabels is request schema for complex param
+*/
+type CreateUHostInstanceParamLabels struct {
+
+	// 用户资源标签的键值
+	Key *string `required:"false"`
+
+	// 用户资源标签的值
+	Value *string `required:"false"`
+}
+
+/*
 CreateUHostInstanceParamSecGroupId is request schema for complex param
 */
 type CreateUHostInstanceParamSecGroupId struct {
@@ -576,6 +540,42 @@ type CreateUHostInstanceParamSecGroupId struct {
 
 	// 安全组优先级。取值范围[1, 5]
 	Priority *int `required:"false"`
+}
+
+/*
+UHostDisk is request schema for complex param
+*/
+type UHostDisk struct {
+
+	// 指定快照备份策略。当Disks.N.BackupType为"SNAPSHOT"时此参数生效。枚举值："Base"：标准版，"Ultimate"：旗舰版，"Custom"：自定义备份链；默认值："Base"。
+	BackupMode *string `required:"false"`
+
+	// 磁盘备份方案。枚举值：\\ > NONE，无备份 \\ > SNAPSHOT，快照 \\当前磁盘支持的备份模式参考 [[api:uhost-api:disk_type|磁盘类型]],默认值:NONE
+	BackupType *string `required:"false"`
+
+	// 云盘代金券id。不适用于系统盘/本地盘。请通过DescribeCoupon接口查询，或登录用户中心查看
+	CouponId *string `required:"false"`
+
+	//
+	CustomBackup *UHostDiskCustomBackup `required:"false"`
+
+	// 【功能仅部分可用区开放，详询技术支持】磁盘是否加密。加密：true, 不加密: false加密必须传入对应的的KmsKeyId,默认值false
+	Encrypted *bool `required:"false"`
+
+	// 是否是系统盘。枚举值：\\ > True，是系统盘 \\ > False，是数据盘（默认）。Disks数组中有且只能有一块盘是系统盘。
+	IsBoot *string `required:"true"`
+
+	// 【功能仅部分可用区开放，详询技术支持】kms key id。选择加密盘时必填。
+	KmsKeyId *string `required:"false"`
+
+	// 磁盘大小，单位GB。请参考[[api:uhost-api:disk_type|磁盘类型]]。
+	Size *int `required:"true"`
+
+	// 从快照创建盘时所用快照id，目前仅支持数据盘
+	SnapshotId *string `required:"false"`
+
+	// 磁盘类型。请参考[[api:uhost-api:disk_type|磁盘类型]]。
+	Type *string `required:"true"`
 }
 
 // CreateUHostInstanceRequest is request schema for CreateUHostInstance action
@@ -651,7 +651,7 @@ type CreateUHostInstanceRequest struct {
 	// GPU 驱动安装包标识/名称。当 InstallGpuDriver 为 True 时可填写。
 	GpuDriverConfigId *string `required:"false"`
 
-	// GPU类型，枚举值["K80", "P40", "V100", "T4","T4A", "T4S","2080Ti","2080Ti-4C","1080Ti", "T4/4", "V100S",2080","2080TiS","2080TiPro","3090","4090","4090Pro","4090_48G","A100","A800","H20"]。MachineType为G时必填
+	// GPU类型，枚举值["K80", "P40", "V100", "T4","T4A", "T4S","2080Ti","2080Ti-4C","1080Ti", "T4/4", "V100S",2080","2080TiS","2080TiPro","3090","4090","4090Pro","4090_48G"]。MachineType为G时必填
 	GpuType *string `required:"false"`
 
 	// 【私有专区属性】专区云主机开启宿住关联属性
@@ -1656,6 +1656,12 @@ func (c *UHostClient) GetAttachedDiskUpgradePrice(req *GetAttachedDiskUpgradePri
 }
 
 /*
+GetUHostInstancePriceParamVolumes is request schema for complex param
+*/
+type GetUHostInstancePriceParamVolumes struct {
+}
+
+/*
 getUHostInstancePriceParamDisks is request schema for complex param
 */
 type getUHostInstancePriceParamDisks struct {
@@ -1671,12 +1677,6 @@ type getUHostInstancePriceParamDisks struct {
 
 	// 磁盘类型。请参考[[api:uhost-api:disk_type|磁盘类型]]。
 	Type *string `required:"true"`
-}
-
-/*
-GetUHostInstancePriceParamVolumes is request schema for complex param
-*/
-type GetUHostInstancePriceParamVolumes struct {
 }
 
 // GetUHostInstancePriceRequest is request schema for GetUHostInstancePrice action

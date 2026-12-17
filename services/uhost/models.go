@@ -42,78 +42,6 @@ type KeyPair struct {
 }
 
 /*
-FeatureModes - 可以支持的模式类别
-*/
-type FeatureModes struct {
-
-	// 这个特性必须是列出来的CPU平台及以上的CPU才支持
-	MinimalCpuPlatform []string
-
-	// 模式|特性名称
-	Name string
-
-	// 为镜像上支持这个特性的标签。例如DescribeImage返回的字段Features包含HotPlug，说明该镜像支持热升级。
-	RelatedToImageFeature []string
-}
-
-/*
-Features - 虚机可支持的特性
-*/
-type Features struct {
-
-	// 可以提供的模式类别
-	Modes []FeatureModes
-
-	// 可支持的特性名称。目前支持的特性网络增强|NetCapability、热升级|Hotplug
-	Name string
-}
-
-/*
-CpuPlatformWithModels -
-*/
-type CpuPlatformWithModels struct {
-
-	// CPU频率
-	CpuFrequency string
-
-	// CPU Model列表
-	CpuModels []string
-
-	// CPU平台
-	Name string
-}
-
-/*
-UHostFamily -
-*/
-type UHostFamily struct {
-
-	// CPU频率信息
-	CpuFrequency string
-
-	// CPU平台信息
-	CpuPlatforms []CpuPlatformWithModels
-
-	// 规格族
-	Name string
-}
-
-/*
-CpuPlatforms - CPU平台信息
-*/
-type CpuPlatforms struct {
-
-	// 返回AMD的CPU平台信息，例如：AMD: ['Amd/Epyc2']
-	Amd []string
-
-	// 返回Arm的CPU平台信息，例如：Ampere: ['Ampere/Altra']
-	Ampere []string
-
-	// 返回Intel的CPU平台信息，例如：Intel: ['Intel/CascadeLake','Intel/CascadelakeR','Intel/IceLake']
-	Intel []string
-}
-
-/*
 Collection - CPU和内存可支持的规格
 */
 type Collection struct {
@@ -141,21 +69,72 @@ type MachineSizes struct {
 }
 
 /*
-BootDiskInfo - 系统盘信息
+GraphicsMemory - GPU的显存指标
 */
-type BootDiskInfo struct {
+type GraphicsMemory struct {
 
-	// 磁盘可支持的服务
-	Features []string
+	// 交互展示参数，可忽略
+	Rate int
 
-	// 系统盘是否允许扩容，如果是本地盘，则不允许扩容，InstantResize为false。
-	InstantResize bool
+	// 值，单位是GB
+	Value int
+}
 
-	// MaximalSize为磁盘最大值
-	MaximalSize int
+/*
+CpuPlatforms - CPU平台信息
+*/
+type CpuPlatforms struct {
 
-	// 系统盘类别，包含普通云盘|CLOUD_NORMAL、SSD云盘|CLOUD_SSD和RSSD云盘|CLOUD_RSSD。普通本地盘只包含普通本地盘|LOCAL_NORMAL一种。SSD本地盘只包含SSD本地盘|LOCAL_SSD一种。
+	// 返回AMD的CPU平台信息，例如：AMD: ['Amd/Epyc2']
+	Amd []string
+
+	// 返回Arm的CPU平台信息，例如：Ampere: ['Ampere/Altra']
+	Ampere []string
+
+	// 返回Intel的CPU平台信息，例如：Intel: ['Intel/CascadeLake','Intel/CascadelakeR','Intel/IceLake']
+	Intel []string
+}
+
+/*
+FeatureModes - 可以支持的模式类别
+*/
+type FeatureModes struct {
+
+	// 这个特性必须是列出来的CPU平台及以上的CPU才支持
+	MinimalCpuPlatform []string
+
+	// 模式|特性名称
 	Name string
+
+	// 为镜像上支持这个特性的标签。例如DescribeImage返回的字段Features包含HotPlug，说明该镜像支持热升级。
+	RelatedToImageFeature []string
+}
+
+/*
+CpuPlatformWithModels -
+*/
+type CpuPlatformWithModels struct {
+
+	// CPU频率
+	CpuFrequency string
+
+	// CPU Model列表
+	CpuModels []string
+
+	// CPU平台
+	Name string
+}
+
+/*
+Performance - GPU的性能指标
+*/
+type Performance struct {
+
+	// 交互展示参数，可忽略
+	Rate int
+
+	// 值，单位是TFlops
+	Value float64
 }
 
 /*
@@ -180,15 +159,21 @@ type DataDiskInfo struct {
 }
 
 /*
-GraphicsMemory - GPU的显存指标
+BootDiskInfo - 系统盘信息
 */
-type GraphicsMemory struct {
+type BootDiskInfo struct {
 
-	// 交互展示参数，可忽略
-	Rate int
+	// 磁盘可支持的服务
+	Features []string
 
-	// 值，单位是GB
-	Value int
+	// 系统盘是否允许扩容，如果是本地盘，则不允许扩容，InstantResize为false。
+	InstantResize bool
+
+	// MaximalSize为磁盘最大值
+	MaximalSize int
+
+	// 系统盘类别，包含普通云盘|CLOUD_NORMAL、SSD云盘|CLOUD_SSD和RSSD云盘|CLOUD_RSSD。普通本地盘只包含普通本地盘|LOCAL_NORMAL一种。SSD本地盘只包含SSD本地盘|LOCAL_SSD一种。
+	Name string
 }
 
 /*
@@ -207,15 +192,30 @@ type Disks struct {
 }
 
 /*
-Performance - GPU的性能指标
+UHostFamily -
 */
-type Performance struct {
+type UHostFamily struct {
 
-	// 交互展示参数，可忽略
-	Rate int
+	// CPU频率信息
+	CpuFrequency string
 
-	// 值，单位是TFlops
-	Value float64
+	// CPU平台信息
+	CpuPlatforms []CpuPlatformWithModels
+
+	// 规格族
+	Name string
+}
+
+/*
+Features - 虚机可支持的特性
+*/
+type Features struct {
+
+	// 可以提供的模式类别
+	Modes []FeatureModes
+
+	// 可支持的特性名称。目前支持的特性网络增强|NetCapability、热升级|Hotplug
+	Name string
 }
 
 /*
@@ -267,6 +267,84 @@ type AvailableInstanceTypes struct {
 }
 
 /*
+NameOperationStatus - 名称及标记
+*/
+type NameOperationStatus struct {
+
+	// 名称
+	Name string
+
+	// 标记
+	OperationStatus string
+}
+
+/*
+DiskFeature - 磁盘特性
+*/
+type DiskFeature struct {
+
+	// 特性详情
+	Modes []NameOperationStatus
+
+	// 特性名称
+	Name string
+}
+
+/*
+FamiliesDataDiskInfo - 数据盘信息
+*/
+type FamiliesDataDiskInfo struct {
+
+	// 数据盘可支持的服务
+	Features []DiskFeature
+
+	// MaximalSize为磁盘最大值
+	MaximalSize int
+
+	// 磁盘最小值，如果没有该字段，最小值取基础镜像Size值即可（linux为20G，windows为40G）。
+	MinimalSize int
+
+	// 数据盘类别，包含普通云盘|CLOUD_NORMAL、SSD云盘|CLOUD_SSD和RSSD云盘|CLOUD_RSSD。普通本地盘只包含普通本地盘|LOCAL_NORMAL一种。SSD本地盘只包含SSD本地盘|LOCAL_SSD一种。
+	Name string
+}
+
+/*
+FamiliesBootDiskInfo - 系统盘信息
+*/
+type FamiliesBootDiskInfo struct {
+
+	// 磁盘可支持的服务
+	Features []DiskFeature
+
+	// 系统盘是否允许扩容，如果是本地盘，则不允许扩容，InstantResize为false。
+	InstantResize bool
+
+	// MaximalSize为磁盘最大值
+	MaximalSize int
+
+	// 系统盘类别，包含普通云盘|CLOUD_NORMAL、SSD云盘|CLOUD_SSD和RSSD云盘|CLOUD_RSSD。普通本地盘只包含普通本地盘|LOCAL_NORMAL一种。SSD本地盘只包含SSD本地盘|LOCAL_SSD一种。
+	Name string
+}
+
+/*
+FamiliesDisks - 磁盘信息
+*/
+type FamiliesDisks struct {
+
+	// 系统盘信息
+	BootDisk []FamiliesBootDiskInfo
+
+	// 数据盘信息
+	DataDisk []FamiliesDataDiskInfo
+
+	// 磁盘介质类别信息，磁盘主要分类如下：云盘|cloudDisk、普通本地盘|normalLocalDisk和SSD本地盘|ssdLocalDisk。
+	Name string
+
+	// 权限位
+	OperationStatus string
+}
+
+/*
 FamiliesGpuType -
 */
 type FamiliesGpuType struct {
@@ -300,84 +378,6 @@ type NameFrequency struct {
 
 	// 机型名称
 	Name string
-}
-
-/*
-NameOperationStatus - 名称及标记
-*/
-type NameOperationStatus struct {
-
-	// 名称
-	Name string
-
-	// 标记
-	OperationStatus string
-}
-
-/*
-DiskFeature - 磁盘特性
-*/
-type DiskFeature struct {
-
-	// 特性详情
-	Modes []NameOperationStatus
-
-	// 特性名称
-	Name string
-}
-
-/*
-FamiliesBootDiskInfo - 系统盘信息
-*/
-type FamiliesBootDiskInfo struct {
-
-	// 磁盘可支持的服务
-	Features []DiskFeature
-
-	// 系统盘是否允许扩容，如果是本地盘，则不允许扩容，InstantResize为false。
-	InstantResize bool
-
-	// MaximalSize为磁盘最大值
-	MaximalSize int
-
-	// 系统盘类别，包含普通云盘|CLOUD_NORMAL、SSD云盘|CLOUD_SSD和RSSD云盘|CLOUD_RSSD。普通本地盘只包含普通本地盘|LOCAL_NORMAL一种。SSD本地盘只包含SSD本地盘|LOCAL_SSD一种。
-	Name string
-}
-
-/*
-FamiliesDataDiskInfo - 数据盘信息
-*/
-type FamiliesDataDiskInfo struct {
-
-	// 数据盘可支持的服务
-	Features []DiskFeature
-
-	// MaximalSize为磁盘最大值
-	MaximalSize int
-
-	// 磁盘最小值，如果没有该字段，最小值取基础镜像Size值即可（linux为20G，windows为40G）。
-	MinimalSize int
-
-	// 数据盘类别，包含普通云盘|CLOUD_NORMAL、SSD云盘|CLOUD_SSD和RSSD云盘|CLOUD_RSSD。普通本地盘只包含普通本地盘|LOCAL_NORMAL一种。SSD本地盘只包含SSD本地盘|LOCAL_SSD一种。
-	Name string
-}
-
-/*
-FamiliesDisks - 磁盘信息
-*/
-type FamiliesDisks struct {
-
-	// 系统盘信息
-	BootDisk []FamiliesBootDiskInfo
-
-	// 数据盘信息
-	DataDisk []FamiliesDataDiskInfo
-
-	// 磁盘介质类别信息，磁盘主要分类如下：云盘|cloudDisk、普通本地盘|normalLocalDisk和SSD本地盘|ssdLocalDisk。
-	Name string
-
-	// 权限位
-	OperationStatus string
 }
 
 /*
@@ -576,54 +576,6 @@ type AvailableDiskTypes struct {
 }
 
 /*
-UDSetUDHostAttribute - 私有专区对应的宿主机属性
-*/
-type UDSetUDHostAttribute struct {
-
-	// 是否绑定私有专区宿主机
-	HostBinding bool
-
-	// 私有专区宿主机
-	UDHostId string
-
-	// 私有专区
-	UDSetId string
-}
-
-/*
-UHostDiskSet - DescribeUHostInstance
-*/
-type UHostDiskSet struct {
-
-	// 备份方案。若开通了数据方舟，则为DATAARK
-	BackupType string
-
-	// 磁盘ID
-	DiskId string
-
-	// 磁盘类型。请参考[[api:uhost-api:disk_type|磁盘类型]]。
-	DiskType string
-
-	// 磁盘盘符
-	Drive string
-
-	// "true": 加密盘 "false"：非加密盘
-	Encrypted string
-
-	// 是否是系统盘。枚举值：\\ > True，是系统盘 \\ > False，是数据盘（默认）。Disks数组中有且只能有一块盘是系统盘。
-	IsBoot string
-
-	// UDisk名字（仅当磁盘是UDisk时返回）
-	Name string
-
-	// 磁盘大小，单位: GB
-	Size int
-
-	// 【建议不再使用】磁盘类型。系统盘: Boot，数据盘: Data,网络盘：Udisk
-	Type string
-}
-
-/*
 UHostIPSet - DescribeUHostInstance
 */
 type UHostIPSet struct {
@@ -672,6 +624,54 @@ type UHostKeyPair struct {
 
 	// 主机密钥对状态，Normal 正常，Deleted 删除
 	KeyPairState string
+}
+
+/*
+UHostDiskSet - DescribeUHostInstance
+*/
+type UHostDiskSet struct {
+
+	// 备份方案。若开通了数据方舟，则为DATAARK
+	BackupType string
+
+	// 磁盘ID
+	DiskId string
+
+	// 磁盘类型。请参考[[api:uhost-api:disk_type|磁盘类型]]。
+	DiskType string
+
+	// 磁盘盘符
+	Drive string
+
+	// "true": 加密盘 "false"：非加密盘
+	Encrypted string
+
+	// 是否是系统盘。枚举值：\\ > True，是系统盘 \\ > False，是数据盘（默认）。Disks数组中有且只能有一块盘是系统盘。
+	IsBoot string
+
+	// UDisk名字（仅当磁盘是UDisk时返回）
+	Name string
+
+	// 磁盘大小，单位: GB
+	Size int
+
+	// 【建议不再使用】磁盘类型。系统盘: Boot，数据盘: Data,网络盘：Udisk
+	Type string
+}
+
+/*
+UDSetUDHostAttribute - 私有专区对应的宿主机属性
+*/
+type UDSetUDHostAttribute struct {
+
+	// 是否绑定私有专区宿主机
+	HostBinding bool
+
+	// 私有专区宿主机
+	UDHostId string
+
+	// 私有专区
+	UDSetId string
 }
 
 /*
