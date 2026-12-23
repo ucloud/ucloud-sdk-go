@@ -64,6 +64,9 @@ type BatchCreateUMInferAPIKeyRequest struct {
 	// 月配额告警阈值 0~100
 	MonthlyQuotaAlertThreshold *int `required:"false"`
 
+	// 逐 key 覆盖配置。若提供，len(PerKeyQuotas) 必须等于 Count，否则 400,PerKeyQuotaConfig[]
+	PerKeyQuotas *string `required:"false"`
+
 	// 名称前缀
 	Prefix *string `required:"true"`
 
@@ -75,6 +78,9 @@ type BatchCreateUMInferAPIKeyRequest struct {
 
 	// 启用 email 渠道时必填，需先调验证码接口获取，服务端校验并一次性消费
 	QuotaAlertEmailVerificationToken *string `required:"false"`
+
+	// 统一告警邮箱列表，最多 3 个;string[]
+	QuotaAlertEmails *string `required:"false"`
 
 	// 渠道含 sms/phone 时必填
 	QuotaAlertPhone *string `required:"false"`
@@ -127,6 +133,92 @@ func (c *UAI_ModelverseClient) BatchCreateUMInferAPIKey(req *BatchCreateUMInferA
 	reqCopier := *req
 
 	err = c.Client.InvokeAction("BatchCreateUMInferAPIKey", &reqCopier, &res)
+	if err != nil {
+		return &res, err
+	}
+
+	return &res, nil
+}
+
+// BatchUpdateUMInferAPIKeyRequest is request schema for BatchUpdateUMInferAPIKey action
+type BatchUpdateUMInferAPIKeyRequest struct {
+	request.CommonBase
+
+	// [公共参数] 项目ID。不填写为默认项目，子帐号必须填写。 请参考[GetProjectList接口](https://docs.ucloud.cn/api/summary/get_project_list)
+	// ProjectId *string `required:"false"`
+
+	// [公共参数] 地域。 参见 [地域和可用区列表](https://docs.ucloud.cn/api/summary/regionlist)
+	// Region *string `required:"true"`
+
+	// [公共参数] 可用区。参见 [可用区列表](https://docs.ucloud.cn/api/summary/regionlist)
+	// Zone *string `required:"true"`
+
+	// 日限额，单位随用户所在渠道。126渠道单位为美元
+	DailyLimitAmount *string `required:"true"`
+
+	// 全部模型访问开关，开启不受 GrantedModels 参数控制，关闭只能访问 GrantedModels 中添加模型
+	GrantAllModels *bool `required:"true"`
+
+	// 授权模型，内容为数组格式。当 GrantAllModels 为false时 当前key只可访问数组中模型。例：["deepseek-ai/DeepSeek-V3.2-Think"]
+	GrantedModels *string `required:"true"`
+
+	// ip白名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例:  192.168.1.1 192.168.1.10-192.168.1.100 192.168.1.10/24
+	IPWhitelist *string `required:"true"`
+
+	// 是否开启推理日志
+	InferenceLogEnabled *int `required:"false"`
+
+	// keyid列表
+	KeyIds []string `required:"true"`
+
+	// 是否modelverse可用 0: 启用 1: 禁用
+	ModelverseDisabled *int `required:"true"`
+
+	// 月限额，单位随用户所在渠道。126渠道单位为美元
+	MonthlyLimitAmount *string `required:"true"`
+
+	// 逐 key 覆盖配置。若提供，len(PerKeyQuotas) 必须等于 Count，否则 400,PerKeyQuotaConfig[]
+	PerKeyQuotas *string `required:"false"`
+
+	// 统一告警邮箱列表，最多 3 个;string[]
+	QuotaAlertEmails *string `required:"false"`
+
+	// 是否沙盒可用 0: 启用 1: 禁用
+	SandBoxDisabled *int `required:"true"`
+}
+
+// BatchUpdateUMInferAPIKeyResponse is response schema for BatchUpdateUMInferAPIKey action
+type BatchUpdateUMInferAPIKeyResponse struct {
+	response.CommonBase
+
+	// 最终返回结果
+	Data BatchUpdateUMInferApikeyResult
+}
+
+// NewBatchUpdateUMInferAPIKeyRequest will create request of BatchUpdateUMInferAPIKey action.
+func (c *UAI_ModelverseClient) NewBatchUpdateUMInferAPIKeyRequest() *BatchUpdateUMInferAPIKeyRequest {
+	req := &BatchUpdateUMInferAPIKeyRequest{}
+
+	// setup request with client config
+	c.Client.SetupRequest(req)
+
+	// setup retryable with default retry policy (retry for non-create action and common error)
+	req.SetRetryable(true)
+	return req
+}
+
+/*
+API: BatchUpdateUMInferAPIKey
+
+批量更新apikey
+*/
+func (c *UAI_ModelverseClient) BatchUpdateUMInferAPIKey(req *BatchUpdateUMInferAPIKeyRequest) (*BatchUpdateUMInferAPIKeyResponse, error) {
+	var err error
+	var res BatchUpdateUMInferAPIKeyResponse
+
+	reqCopier := *req
+
+	err = c.Client.InvokeAction("BatchUpdateUMInferAPIKey", &reqCopier, &res)
 	if err != nil {
 		return &res, err
 	}

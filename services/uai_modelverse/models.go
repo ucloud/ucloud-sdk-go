@@ -21,6 +21,33 @@ type BatchCreateUMInferAPIKey struct {
 }
 
 /*
+BatchUpdateAPIKeyResult - 更新apikey结果
+*/
+type BatchUpdateAPIKeyResult struct {
+
+	// KeyId
+	KeyId string
+
+	// 结果true成功，false失败
+	Success bool
+}
+
+/*
+BatchUpdateUMInferApikeyResult - 批量更新apikey最终结果
+*/
+type BatchUpdateUMInferApikeyResult struct {
+
+	// 失败个数
+	FailedCount int
+
+	// 每个key的更新结果
+	Results []BatchUpdateAPIKeyResult
+
+	// 成功个数
+	SuccessCount int
+}
+
+/*
 APIKey - apikey
 */
 type APIKey struct {
@@ -30,6 +57,9 @@ type APIKey struct {
 
 	// 创建时间
 	CreateTime int
+
+	// key的创建者用户名
+	CreatorUserName string
 
 	// 日限额，单位随用户所在渠道。126渠道单位为美元
 	DailyLimitAmount string
@@ -55,6 +85,9 @@ type APIKey struct {
 	// 是否开启推理日志
 	InferenceLogEnabled int
 
+	// key是否属于调用改接口的用户
+	IsOwner int
+
 	// 密钥值，前四后四，中间*掩码展示
 	Key string
 
@@ -78,6 +111,15 @@ type APIKey struct {
 
 	// 项目id
 	OrganizationId int
+
+	// 服务端算好的绑定三态none; confirmed; partial; pending;
+	QuotaAlertBindStatus string
+
+	// 绑定的告警邮箱
+	QuotaAlertEmail string
+
+	// 绑定的告警邮箱逐邮箱确认状态，格式 [email:status,...]（无引号，逗号分隔，非严格 JSON），status ∈ {pending, confirmed}。空字符串 = 未配置告警邮箱。邮箱统一小写存储
+	QuotaAlertEmailStatus []string
 
 	// 是否沙盒可用 0: 启用 1: 禁用(astraflow 沙盒控制未上线，暂时无效)
 	SandBoxDisabled int
@@ -129,48 +171,6 @@ type FilterOptionString struct {
 }
 
 /*
-InferenceRegionInfo - 地域推理模型信息
-*/
-type InferenceRegionInfo struct {
-
-	// 地域模型ID (例如: deepseek-v4-flash-sg)
-	ModelId string
-
-	// 地域代码: sg(新加坡)/us(美国)/hk(香港)
-	RegionCode string
-
-	// 地域名称: 新加坡/美国/香港
-	RegionName string
-
-	// 地域名称(英文): Singapore/United States/Hong Kong
-	RegionNameEn string
-
-	// 广场模型ID (umodel-xxx)
-	SquareModelId string
-
-	// 状态: published(已发布)/unpublished(未发布)
-	Status string
-}
-
-/*
-ApiProtocols - ApiProtocols
-*/
-type ApiProtocols struct {
-
-	// 是否支持Anthropic协议
-	Anthropic bool
-
-	// 是否支持chat协议
-	ChatCompletions bool
-
-	// 是否支持gemini协议
-	Gemini bool
-
-	// 是否支持responses协议
-	Responses bool
-}
-
-/*
 PriceRate - 该档位下的收费列表（有序数组）
 */
 type PriceRate struct {
@@ -195,54 +195,6 @@ type PriceRate struct {
 
 	// 计价单位英文
 	UnitEn string
-}
-
-/*
-ModelCapabilities - ModelCapabilities
-*/
-type ModelCapabilities struct {
-
-	// 是否支持批量推理
-	BatchInference bool
-
-	// 是否支持上下文缓存
-	ContextCaching bool
-
-	// 是否支持体验
-	Experience bool
-
-	// 是否支持函数调用
-	FunctionCall bool
-
-	// 是否支持知识库
-	KnowledgeBase bool
-
-	// 是否支持MCP
-	Mcp bool
-
-	// 是否支持结构化输出
-	StructuredOutput bool
-
-	// 是否支持联网搜索
-	WebSearch bool
-}
-
-/*
-PriceTier - 价格阶梯
-*/
-type PriceTier struct {
-
-	// 档位/条件（例如 "32k"、"128k"）
-	Condition string
-
-	// 档位描述（例如 "标准上下文 32k"）
-	Description string
-
-	// 档位描述（例如 "标准上下文 32k"）
-	DescriptionEn string
-
-	// 该档位下的收费列表（有序数组）
-	Rates []PriceRate
 }
 
 /*
@@ -273,6 +225,30 @@ type ModelTypeMap struct {
 }
 
 /*
+InferenceRegionInfo - 地域推理模型信息
+*/
+type InferenceRegionInfo struct {
+
+	// 地域模型ID (例如: deepseek-v4-flash-sg)
+	ModelId string
+
+	// 地域代码: sg(新加坡)/us(美国)/hk(香港)
+	RegionCode string
+
+	// 地域名称: 新加坡/美国/香港
+	RegionName string
+
+	// 地域名称(英文): Singapore/United States/Hong Kong
+	RegionNameEn string
+
+	// 广场模型ID (umodel-xxx)
+	SquareModelId string
+
+	// 状态: published(已发布)/unpublished(未发布)
+	Status string
+}
+
+/*
 Pricing - 定价策略
 */
 type Pricing struct {
@@ -297,6 +273,72 @@ type Pricing struct {
 
 	// 生视频定价
 	Video string
+}
+
+/*
+PriceTier - 价格阶梯
+*/
+type PriceTier struct {
+
+	// 档位/条件（例如 "32k"、"128k"）
+	Condition string
+
+	// 档位描述（例如 "标准上下文 32k"）
+	Description string
+
+	// 档位描述（例如 "标准上下文 32k"）
+	DescriptionEn string
+
+	// 该档位下的收费列表（有序数组）
+	Rates []PriceRate
+}
+
+/*
+ApiProtocols - ApiProtocols
+*/
+type ApiProtocols struct {
+
+	// 是否支持Anthropic协议
+	Anthropic bool
+
+	// 是否支持chat协议
+	ChatCompletions bool
+
+	// 是否支持gemini协议
+	Gemini bool
+
+	// 是否支持responses协议
+	Responses bool
+}
+
+/*
+ModelCapabilities - ModelCapabilities
+*/
+type ModelCapabilities struct {
+
+	// 是否支持批量推理
+	BatchInference bool
+
+	// 是否支持上下文缓存
+	ContextCaching bool
+
+	// 是否支持体验
+	Experience bool
+
+	// 是否支持函数调用
+	FunctionCall bool
+
+	// 是否支持知识库
+	KnowledgeBase bool
+
+	// 是否支持MCP
+	Mcp bool
+
+	// 是否支持结构化输出
+	StructuredOutput bool
+
+	// 是否支持联网搜索
+	WebSearch bool
 }
 
 /*
