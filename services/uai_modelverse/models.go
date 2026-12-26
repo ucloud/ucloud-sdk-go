@@ -147,6 +147,18 @@ type DownloadFileData struct {
 }
 
 /*
+FilterOptionString - 字符串类型筛选选项
+*/
+type FilterOptionString struct {
+
+	// 显示名称
+	Name string
+
+	// 值
+	Value string
+}
+
+/*
 FilterOptionInteger - 整数类型筛选选项
 */
 type FilterOptionInteger struct {
@@ -159,15 +171,60 @@ type FilterOptionInteger struct {
 }
 
 /*
-FilterOptionString - 字符串类型筛选选项
+ModelCapabilities - ModelCapabilities
 */
-type FilterOptionString struct {
+type ModelCapabilities struct {
 
-	// 显示名称
-	Name string
+	// 是否支持批量推理
+	BatchInference bool
 
-	// 值
-	Value string
+	// 是否支持上下文缓存
+	ContextCaching bool
+
+	// 是否支持体验
+	Experience bool
+
+	// 是否支持函数调用
+	FunctionCall bool
+
+	// 是否支持知识库
+	KnowledgeBase bool
+
+	// 是否支持MCP
+	Mcp bool
+
+	// 是否支持结构化输出
+	StructuredOutput bool
+
+	// 是否支持联网搜索
+	WebSearch bool
+}
+
+/*
+Pricing - 定价策略
+*/
+type Pricing struct {
+
+	// 输出定价
+	Completion float64
+
+	// 币种
+	Currency string
+
+	// 生图定价
+	Image float64
+
+	// 提示词定价
+	Prompt float64
+
+	// 单位（中文），如“次” “百万”
+	Unit string
+
+	// 单位（English），如“Time” “Million”
+	UnitEn string
+
+	// 生视频定价
+	Video string
 }
 
 /*
@@ -195,6 +252,42 @@ type PriceRate struct {
 
 	// 计价单位英文
 	UnitEn string
+}
+
+/*
+PriceTier - 价格阶梯
+*/
+type PriceTier struct {
+
+	// 档位/条件（例如 "32k"、"128k"）
+	Condition string
+
+	// 档位描述（例如 "标准上下文 32k"）
+	Description string
+
+	// 档位描述（例如 "标准上下文 32k"）
+	DescriptionEn string
+
+	// 该档位下的收费列表（有序数组）
+	Rates []PriceRate
+}
+
+/*
+ApiProtocols - ApiProtocols
+*/
+type ApiProtocols struct {
+
+	// 是否支持Anthropic协议
+	Anthropic bool
+
+	// 是否支持chat协议
+	ChatCompletions bool
+
+	// 是否支持gemini协议
+	Gemini bool
+
+	// 是否支持responses协议
+	Responses bool
 }
 
 /*
@@ -246,99 +339,6 @@ type InferenceRegionInfo struct {
 
 	// 状态: published(已发布)/unpublished(未发布)
 	Status string
-}
-
-/*
-Pricing - 定价策略
-*/
-type Pricing struct {
-
-	// 输出定价
-	Completion float64
-
-	// 币种
-	Currency string
-
-	// 生图定价
-	Image float64
-
-	// 提示词定价
-	Prompt float64
-
-	// 单位（中文），如“次” “百万”
-	Unit string
-
-	// 单位（English），如“Time” “Million”
-	UnitEn string
-
-	// 生视频定价
-	Video string
-}
-
-/*
-PriceTier - 价格阶梯
-*/
-type PriceTier struct {
-
-	// 档位/条件（例如 "32k"、"128k"）
-	Condition string
-
-	// 档位描述（例如 "标准上下文 32k"）
-	Description string
-
-	// 档位描述（例如 "标准上下文 32k"）
-	DescriptionEn string
-
-	// 该档位下的收费列表（有序数组）
-	Rates []PriceRate
-}
-
-/*
-ApiProtocols - ApiProtocols
-*/
-type ApiProtocols struct {
-
-	// 是否支持Anthropic协议
-	Anthropic bool
-
-	// 是否支持chat协议
-	ChatCompletions bool
-
-	// 是否支持gemini协议
-	Gemini bool
-
-	// 是否支持responses协议
-	Responses bool
-}
-
-/*
-ModelCapabilities - ModelCapabilities
-*/
-type ModelCapabilities struct {
-
-	// 是否支持批量推理
-	BatchInference bool
-
-	// 是否支持上下文缓存
-	ContextCaching bool
-
-	// 是否支持体验
-	Experience bool
-
-	// 是否支持函数调用
-	FunctionCall bool
-
-	// 是否支持知识库
-	KnowledgeBase bool
-
-	// 是否支持MCP
-	Mcp bool
-
-	// 是否支持结构化输出
-	StructuredOutput bool
-
-	// 是否支持联网搜索
-	WebSearch bool
 }
 
 /*

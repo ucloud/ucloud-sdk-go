@@ -1032,7 +1032,7 @@ type ListPaidOrderSummaryRequest struct {
 	// 地域列表（多选，可选），参见 [地域和可用区列表](https://docs.ucloud.cn/api/summary/regionlist)
 	Regions []string `required:"false"`
 
-	// 资源ID数组（多选，可选）
+	// Key Id数组（多选，可选）
 	ResourceIds []string `required:"false"`
 
 	// 查询开始时间（Unix 时间戳，秒级），必填
