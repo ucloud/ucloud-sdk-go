@@ -171,60 +171,27 @@ type FilterOptionInteger struct {
 }
 
 /*
-ModelCapabilities - ModelCapabilities
+InferenceRegionInfo - 地域推理模型信息
 */
-type ModelCapabilities struct {
+type InferenceRegionInfo struct {
 
-	// 是否支持批量推理
-	BatchInference bool
+	// 地域模型ID (例如: deepseek-v4-flash-sg)
+	ModelId string
 
-	// 是否支持上下文缓存
-	ContextCaching bool
+	// 地域代码: sg(新加坡)/us(美国)/hk(香港)
+	RegionCode string
 
-	// 是否支持体验
-	Experience bool
+	// 地域名称: 新加坡/美国/香港
+	RegionName string
 
-	// 是否支持函数调用
-	FunctionCall bool
+	// 地域名称(英文): Singapore/United States/Hong Kong
+	RegionNameEn string
 
-	// 是否支持知识库
-	KnowledgeBase bool
+	// 广场模型ID (umodel-xxx)
+	SquareModelId string
 
-	// 是否支持MCP
-	Mcp bool
-
-	// 是否支持结构化输出
-	StructuredOutput bool
-
-	// 是否支持联网搜索
-	WebSearch bool
-}
-
-/*
-Pricing - 定价策略
-*/
-type Pricing struct {
-
-	// 输出定价
-	Completion float64
-
-	// 币种
-	Currency string
-
-	// 生图定价
-	Image float64
-
-	// 提示词定价
-	Prompt float64
-
-	// 单位（中文），如“次” “百万”
-	Unit string
-
-	// 单位（English），如“Time” “Million”
-	UnitEn string
-
-	// 生视频定价
-	Video string
+	// 状态: published(已发布)/unpublished(未发布)
+	Status string
 }
 
 /*
@@ -273,6 +240,33 @@ type PriceTier struct {
 }
 
 /*
+Pricing - 定价策略
+*/
+type Pricing struct {
+
+	// 输出定价
+	Completion float64
+
+	// 币种
+	Currency string
+
+	// 生图定价
+	Image float64
+
+	// 提示词定价
+	Prompt float64
+
+	// 单位（中文），如“次” “百万”
+	Unit string
+
+	// 单位（English），如“Time” “Million”
+	UnitEn string
+
+	// 生视频定价
+	Video string
+}
+
+/*
 ApiProtocols - ApiProtocols
 */
 type ApiProtocols struct {
@@ -318,27 +312,33 @@ type ModelTypeMap struct {
 }
 
 /*
-InferenceRegionInfo - 地域推理模型信息
+ModelCapabilities - ModelCapabilities
 */
-type InferenceRegionInfo struct {
+type ModelCapabilities struct {
 
-	// 地域模型ID (例如: deepseek-v4-flash-sg)
-	ModelId string
+	// 是否支持批量推理
+	BatchInference bool
 
-	// 地域代码: sg(新加坡)/us(美国)/hk(香港)
-	RegionCode string
+	// 是否支持上下文缓存
+	ContextCaching bool
 
-	// 地域名称: 新加坡/美国/香港
-	RegionName string
+	// 是否支持体验
+	Experience bool
 
-	// 地域名称(英文): Singapore/United States/Hong Kong
-	RegionNameEn string
+	// 是否支持函数调用
+	FunctionCall bool
 
-	// 广场模型ID (umodel-xxx)
-	SquareModelId string
+	// 是否支持知识库
+	KnowledgeBase bool
 
-	// 状态: published(已发布)/unpublished(未发布)
-	Status string
+	// 是否支持MCP
+	Mcp bool
+
+	// 是否支持结构化输出
+	StructuredOutput bool
+
+	// 是否支持联网搜索
+	WebSearch bool
 }
 
 /*

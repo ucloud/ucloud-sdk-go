@@ -236,6 +236,9 @@ type CreateUMInferAPIKeyRequest struct {
 	// 日限额，单位随用户所在渠道。126渠道单位为美元
 	DailyLimitAmount *string `required:"false"`
 
+	// 日告警阈值
+	DailyQuotaAlertThreshold *int `required:"false"`
+
 	// API Key 禁止访问的模型列表。内容为数组格式。
 	DeniedModels *string `required:"false"`
 
@@ -247,6 +250,9 @@ type CreateUMInferAPIKeyRequest struct {
 
 	// 授权模型，内容为数组格式。当 GrantAllModels 为false时 当前key只可访问数组中模型。例：["deepseek-ai/DeepSeek-V3.2-Think"]
 	GrantedModels *string `required:"false"`
+
+	// ip黑名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例:  192.168.1.1 192.168.1.10-192.168.1.100 192.168.1.10/24
+	IPBlacklist *string `required:"false"`
 
 	// ip白名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例:192.168.1.1192.168.1.10-192.168.1.100192.168.1.10/24
 	IPWhitelist *string `required:"false"`
@@ -263,11 +269,26 @@ type CreateUMInferAPIKeyRequest struct {
 	// 月限额，单位随用户所在渠道。126渠道单位为美元
 	MonthlyLimitAmount *string `required:"false"`
 
+	// 月告警阈值
+	MonthlyQuotaAlertThreshold *int `required:"false"`
+
 	// apikey名称
 	Name *string `required:"true"`
 
+	// []string；告警渠道：email / sms / phone（去重、转小写）。任一阈值 >0 时必填
+	QuotaAlertChannels *string `required:"false"`
+
+	// 统一告警邮箱列表，最多 3 个;string[]
+	QuotaAlertEmails *string `required:"false"`
+
 	// 是否沙盒可用 0: 启用 1: 禁用(astraflow 沙盒控制未上线，暂时无效)
 	SandBoxDisabled *int `required:"false"`
+
+	// 总限额，单位随用户所在渠道。126渠道单位为美元
+	TotalLimitAmount *string `required:"false"`
+
+	// 总配额告警阈值 0~100
+	TotalQuotaAlertThreshold *string `required:"false"`
 }
 
 // CreateUMInferAPIKeyResponse is response schema for CreateUMInferAPIKey action
